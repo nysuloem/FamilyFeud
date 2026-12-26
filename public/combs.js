@@ -41,10 +41,16 @@ async function runCombsIntroduction(){
   video.playsInline=true;
   video.setAttribute('aria-label','Ray Combs host entrance');
   if(content&&state.families.length)content.innerHTML=combsFamilyIntroduction(state.families[0]);
-  const announcements=await announcementsPromise;
   if(state.phase!=='intro')return;
-  startIntroBackgroundMusic('/assets/combs-family-bed.mp3?v=20261226full');
+  startIntroBackgroundMusic('/assets/combs-family-bed.mp3?v=20261226loop');
+  let bedRunning=true;
+  const stopBed=()=>{
+    if(!bedRunning)return;
+    bedRunning=false;
+    return stopIntroBackgroundMusic(0);
+  };
   try {
+    const announcements=await announcementsPromise;
     for(let i=0;i<state.families.length;i++){
       if(state.phase!=='intro')return;
       if(content)content.innerHTML=combsFamilyIntroduction(state.families[i]);
@@ -59,27 +65,30 @@ async function runCombsIntroduction(){
       await playFamilyAnnouncement(i,'members',announcements);
       await new Promise(resolve=>setTimeout(resolve,250));
     }
-  } finally {
-    await stopIntroBackgroundMusic(350);
-  }
-  if(state.phase!=='intro')return;
-  const start=await startPromise;
-  if(state.phase!=='intro')return;
-  try { if(start)await playAudioBlob(start);else await speakAsync("Let's start!"); }
-  catch { await speakAsync("Let's start!"); }
-  if(state.phase!=='intro')return;
-  if(content)content.innerHTML='<section class="combs-opening"></section>';
-  content?.querySelector('.combs-opening')?.append(video);
-  try {
-    await playAudioElement(video);
-  } catch {
     if(state.phase!=='intro')return;
-    if(content)content.innerHTML=combsOpening();
-    try { await playAudioFile('/assets/combs-intro.mp3'); }
-    catch { await speakAsync("And here's your host, Ray Combs!"); }
+    const start=await startPromise;
+    if(state.phase!=='intro')return;
+    try { if(start)await playAudioBlob(start);else await speakAsync("Let's start!"); }
+    catch { await speakAsync("Let's start!"); }
+    if(state.phase!=='intro')return;
+    if(content)content.innerHTML='<section class="combs-opening"></section>';
+    content?.querySelector('.combs-opening')?.append(video);
+    try {
+      // Hold the music through buffering and the start cue; cut only when
+      // the video is actually playing so there is no silent transition.
+      await playAudioElement(video,undefined,stopBed);
+    } catch {
+      await stopBed();
+      if(state.phase!=='intro')return;
+      if(content)content.innerHTML=combsOpening();
+      try { await playAudioFile('/assets/combs-intro.mp3'); }
+      catch { await speakAsync("And here's your host, Ray Combs!"); }
+    }
+    if(state.phase!=='intro')return;
+    await new Promise(resolve=>setTimeout(resolve,300));
+  } finally {
+    await stopBed();
   }
-  if(state.phase!=='intro')return;
-  await new Promise(resolve=>setTimeout(resolve,300));
 }
 async function preloadCombsStart(){
   try {
