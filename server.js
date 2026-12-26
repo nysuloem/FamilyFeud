@@ -35,7 +35,7 @@ app.get('/api/room/:code/qr', async (req, res) => {
   const room = rooms.get(req.params.code.toUpperCase());
   if (!room) return res.status(404).end();
   const url = joinUrl(req, room.code);
-  res.type('png').send(await QRCode.toBuffer(url, { width: 420, margin: 1, color: { dark: '#15120d', light: '#fff4c4' } }));
+  res.type('png').send(await QRCode.toBuffer(url, { width: 420, margin: 4, color: { dark: '#101020', light: '#ffffff' } }));
 });
 app.get('/api/room/:code/announcement', async (req, res) => {
   const room = rooms.get(req.params.code.toUpperCase());
@@ -152,7 +152,7 @@ function makeRoom(mode, era = chooseEra()) {
     fastQuestionIndex: null, fastDraftAnswers: [], fastDeadline: null, inputLocked: false,
     answerDeadline: null, answerTimer: null, answerToken: 0, fastTimer: null, rereadUsedKey: null,
     kissPlayerId: null, kissStatus: 'off', kissImage: null,
-    endCredits: fallbackEndCredits(era), creditsPromise: null,
+    endCredits: era ? fallbackEndCredits(era) : null, creditsPromise: null,
     speechCues: new Map(), cueCounter: 0, pendingCue: null, displayId: null, createdAt: Date.now()
   };
   rooms.set(code, room); return room;
@@ -395,7 +395,7 @@ io.on('connection', socket => {
   });
 
   socket.on('createRoom', ({ mode = 'host' } = {}, reply) => {
-    const room = makeRoom(mode === 'remote' ? 'remote' : 'host');
+    const room = makeRoom(mode === 'remote' ? 'remote' : 'host', null);
     socket.join(room.code); socket.data.roomCode = room.code; socket.data.isDisplay = mode === 'host';
     if (room.mode === 'host') room.displayId = socket.id;
     reply?.({ ok: true, code: room.code, mode: room.mode }); emit(room);
@@ -462,6 +462,9 @@ io.on('connection', socket => {
     room.phase = 'generating';
     try { room.game = surveyBank.take(); }
     catch(error){room.phase='lobby';refillSurveys();emit(room);return reply?.({ok:false,error:error.message});}
+    // Pick the era only after a valid start and successful survey reservation.
+    room.era = chooseEra();
+    room.endCredits = fallbackEndCredits(room.era);
     reply?.({ ok: true });refillSurveys();
     // The optional souvenir can finish during the intro; it must not hold up play.
     void prepareKissImage(room).then(()=>emit(room));

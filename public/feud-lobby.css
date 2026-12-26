@@ -1,0 +1,27 @@
+/* Era-neutral lobby: the supplied artwork, the QR code and joining count. */
+body.feud-lobby { background:#050509; color:#f8f7ef; }
+body.feud-lobby.tv-display #app { background:#050509; }
+body.feud-lobby #tvFullscreen { display:none; }
+.feud-join-stage { min-height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,28%); align-items:center; gap:3%; padding:4% 6%; background:#050509; }
+.feud-lobby-logo { display:block; width:100%; max-height:80vh; object-fit:contain; }
+.feud-join-details { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; }
+.feud-qr-link { display:block; width:min(100%,340px); padding:0; background:white; border-radius:12px; overflow:hidden; }
+.feud-qr { display:block; width:100%; height:auto; aspect-ratio:1; }
+.feud-scan-label { color:#d5c67d; font-size:clamp(18px,2.1vw,30px); font-weight:700; letter-spacing:.09em; }
+.feud-join-count { display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:30px; font-variant-numeric:tabular-nums; }
+.feud-join-count strong { color:#eee3a4; font-size:clamp(42px,6vw,90px); line-height:1; }
+.feud-join-count span { font-size:clamp(16px,1.8vw,26px); font-weight:700; }
+.feud-phone-lobby { width:min(100%,520px); margin:0 auto; padding:24px 22px; text-align:center; display:flex; flex-direction:column; gap:16px; align-items:center; }
+.feud-phone-lobby .feud-lobby-logo { max-height:36vh; }
+.feud-phone-lobby .feud-join-count { margin-top:0; }
+.feud-phone-lobby p { margin:0; }
+.feud-phone-lobby .primary { width:100%; min-height:54px; font-size:20px; }
+.feud-lobby-roster { width:100%; list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+.feud-lobby-roster li { padding:8px; border-bottom:1px solid #ffffff25; font-weight:600; }
+.tv-display .feud-join-stage { width:100%; height:100%; min-height:0; padding:80px 110px; grid-template-columns:minmax(0,1fr) 380px; gap:75px; }
+.tv-display .feud-lobby-logo { max-height:920px; }
+.tv-display .feud-qr-link { width:340px; }
+.tv-display .feud-scan-label { font-size:30px; }
+.tv-display .feud-join-count strong { font-size:100px; }
+.tv-display .feud-join-count span { font-size:30px; }
+@media(max-width:650px) { body:not(.tv-display) .feud-join-stage { grid-template-columns:1fr; justify-items:center; gap:10px; padding:24px; } body:not(.tv-display) .feud-join-stage .feud-lobby-logo { max-height:40vh; } body:not(.tv-display) .feud-qr-link { width:200px; } }

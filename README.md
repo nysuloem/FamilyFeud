@@ -6,9 +6,13 @@ A phone-controlled Family Feud game with Richard Dawson and Steve Harvey era pre
 
 Games support 2–10 players. If a one-player family reaches Fast Money, that player completes both timed halves.
 
+## Joining a regular game
+
+Opening `/` automatically creates a shared-TV room. The TV shows the supplied lobby logo, a scannable QR code and the live number of joined contestants. The first successfully joined contestant can start from their phone once at least two players have joined. The host era is picked at successful start and remains a surprise until the introduction. For remote play, open `/?remote=1`; for solo rehearsal, open `/?test=1`.
+
 ## Solo Test Mode
 
-Choose **Open Test Mode** on the home screen, select **Richard Dawson**, **Steve Harvey**, or **Surprise me**, then either **Test Introduction + Round 1** or **Test Fast Money**. No joining link, second device, or other player is required. The test creates two sample families, and you control the active contestant (including both faceoff buzzers and both Fast Money players).
+Open `/?test=1`, select **Richard Dawson**, **Steve Harvey**, or **Surprise me**, then either **Test Introduction + Round 1** or **Test Fast Money**. No joining link, second device, or other player is required. The test creates two sample families, and you control the active contestant (including both faceoff buzzers and both Fast Money players).
 
 The introduction test plays the normal opening sequence, runs one full round including strikes/steal/unrevealed answers, and stops there. Fast Money starts at player selection and includes both timed halves, both narrated reveals, and the payout. Use **Restart / switch test** at any time to return to the test setup, or **Exit test** to return to regular games.
 
@@ -18,7 +22,7 @@ Fast Money automatically enables the active contestant's microphone (with browse
 
 Richard Dawson family introductions show one family at a time behind a gold oval name panel with surrounding bulbs. After the announcer says the family name, the panel slides aside to show the contestant photos and their names are announced before the next family appears. The supplied Dawson music bed loops quietly beneath both family announcements and fades before the host introduction.
 
-Contestant names appear as oval badges over the chest area of their photos in the lobby, family introductions, main rounds, faceoffs, and Fast Money. Dawson badges are pale cream with dark lettering; Harvey badges are blue with gold trim and lettering. Names fit inside the badge without truncation, including after fonts load or the screen resizes. Badges are display overlays, so uploaded photos remain intact. Second-player Fast Money reveals still devote both columns to answers, without contestant portraits or badges.
+Contestant names appear as oval badges over the chest area of their photos in family introductions, main rounds, faceoffs, and Fast Money. Dawson badges are pale cream with dark lettering; Harvey badges are blue with gold trim and lettering. Names fit inside the badge without truncation, including after fonts load or the screen resizes. Badges are display overlays, so uploaded photos remain intact. Second-player Fast Money reveals still devote both columns to answers, without contestant portraits or badges.
 
 ## Prepared surveys and repeat protection
 
@@ -86,7 +90,7 @@ Host speech requests ask for a much more enthusiastic studio performance: audibl
 
 ## Two eras
 
-Each regular room makes one unbiased 50/50 server-side choice between Richard Dawson and Steve Harvey. The choice is shared with every display and phone and remains fixed through reconnects, all rounds, and Fast Money. Test rooms can explicitly choose either era; existing test requests default to Dawson. Both eras draw from the same persistent survey bank, so switching eras cannot replay a used pack.
+When the first contestant successfully starts a regular game, the server makes one unbiased 50/50 choice between Richard Dawson and Steve Harvey. The choice is shared with every display and phone and remains fixed through reconnects, all rounds, and Fast Money. Test rooms can explicitly choose either era; existing test requests default to Dawson. Both eras draw from the same persistent survey bank, so switching eras cannot replay a used pack.
 
 Harvey opens on a modern blue Family Feud logo while the new supplied theme begins. At seven seconds, when the recording says “Give it up for Steve Harvey,” a transparent Steve cutout pops up behind the still-visible logo and remains while Steve welcomes the audience. At “From Miami, Florida,” the recorded voice drops out but the background audio continues while the Echo announcer names only each current family's surname. The presentation then returns to Steve and restores the original line about playing for cash and a brand-new car. Family lineups use the modern blue set instead of Dawson's sliding gold oval. The main board uses blue/chrome answer panels and white numerals; faceoffs use the supplied modern podium reference with only the first-buzzing side illuminated. Fast Money uses black answer cells on a blue board, a contestant portrait for the first reveal, and both answer columns for the second. Timers remain hidden during reveals. The modern strike overlay uses large red beveled frames.
 

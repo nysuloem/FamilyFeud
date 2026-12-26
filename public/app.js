@@ -13,7 +13,8 @@ let session = JSON.parse(localStorage.getItem('feudSession') || 'null');
 const pathBits = location.pathname.split('/').filter(Boolean);
 if (pathBits[0] === 'join' && pathBits[1]) showJoin(pathBits[1].toUpperCase());
 else if (pathBits[0] === 'host' && pathBits[1]) watchRoom(pathBits[1].toUpperCase());
-else if (location.search?.includes('test=')) showTestMenu();
+else if (new URLSearchParams(location.search).has('test')) showTestMenu();
+else if (new URLSearchParams(location.search).has('remote')) createRoom('remote', true);
 else showLanding();
 
 socket.on('connect', () => {
@@ -53,21 +54,9 @@ socket.on('boardReveal', result => { playEffect(result.fastIndex != null && resu
 
 function showLanding() {
   clearInterval(bankStatusTimer);
-  app.innerHTML = `<main class="page"><section class="landing"><div class="logo"><span>FAMILY<br>FEUD</span></div><p class="tagline">Two eras. One Family Feud.<br>Each game randomly selects Richard Dawson or Steve Harvey.</p><p class="game-readiness" id="gameBankStatus">Checking complete games…</p><div class="mode-grid"><article class="mode-card"><h2>HOST ON THIS SCREEN</h2><p>Put the board on the TV. Players scan a QR code and use their phones to buzz and answer.</p><button class="primary" id="hostMode">Create TV Game</button></article><article class="mode-card"><h2>REMOTE PLAY</h2><p>Everyone joins by link and sees the complete game on their own screen—perfect for playing apart.</p><button class="primary" id="remoteMode">Create Remote Game</button></article><article class="mode-card test-mode-card"><h2>TEST MODE</h2><p>Try the introduction and first round, or jump straight to Fast Money. No other players needed.</p><button class="primary" id="testMode">Open Test Mode</button></article></div></section></main>`;
-  document.querySelector('#hostMode').onclick = () => createRoom('host');
-  document.querySelector('#remoteMode').onclick = () => createRoom('remote');
-  document.querySelector('#testMode').onclick = showTestMenu;
-  refreshBankStatus(); bankStatusTimer = setInterval(refreshBankStatus, 10000);
-}
-
-async function refreshBankStatus() {
-  const label = document.querySelector('#gameBankStatus');
-  if (!label) return clearInterval(bankStatusTimer);
-  try {
-    const response = await fetch('/api/survey-bank', { cache: 'no-store' }), bank = await response.json();
-    if (!response.ok) throw new Error();
-    label.textContent = `${bank.ready} complete ${bank.ready === 1 ? 'game' : 'games'} ready to play${bank.generating && bank.ready < bank.target ? ' · preparing more…' : ''}`;
-  } catch { label.textContent = 'Game availability is temporarily unavailable.'; }
+  document.body.classList.add('feud-lobby');
+  app.innerHTML = `<main class="feud-join-stage"><img class="feud-lobby-logo" src="/assets/feud-lobby-logo.webp" alt="Family Feud"><aside class="feud-join-details" aria-live="polite"><p class="feud-lobby-status">Preparing the join code…</p></aside></main>`;
+  createRoom('host', true);
 }
 
 function showTestMenu() {
@@ -100,12 +89,16 @@ function testToolbar() {
   return `<nav class="test-toolbar" aria-label="Test controls"><strong>TEST: ${isHarvey() ? "HARVEY" : "DAWSON"} · ${state.testPart === 'intro' ? 'INTRO + ROUND 1' : 'FAST MONEY'}</strong><span>${contestant ? `You control ${escapeHtml(contestant.name)}` : 'You control both families'}</span><a href="/?test=1">Restart / switch test</a><a href="/">Exit test</a></nav>`;
 }
 
-function createRoom(mode) {
+function createRoom(mode, automatic = false) {
   clearInterval(bankStatusTimer);
-  unlockAudio();
+  if (!automatic) unlockAudio();
   socket.emit('createRoom', { mode }, result => {
-    if (!result?.ok) return toast('Could not create the game.');
-    if (mode === 'host') { history.replaceState({}, '', `/host/${result.code}`); roomCode = result.code; isDisplay = true; }
+    if (!result?.ok) {
+      const status = document.querySelector('.feud-join-details');
+      if (status) { status.innerHTML = '<p>Could not create the game.</p><button class="primary" id="retryRoom">Try again</button>'; document.querySelector('#retryRoom').onclick = showLanding; }
+      return toast('Could not create the game.');
+    }
+    if (mode === 'host') { history.replaceState({}, '', `/host/${result.code}`); roomCode = result.code; isDisplay = true; document.addEventListener('pointerdown', unlockAudio, { once: true }); }
     else { location.href = `/join/${result.code}?creator=1`; }
   });
 }
@@ -141,8 +134,10 @@ function showJoin(code) {
 
 function render() {
   if (!state) return; clearInterval(clockInterval);
-  document.body?.classList?.toggle('harvey-era', isHarvey());
-  document.body?.classList?.toggle('dawson-era', !isHarvey());
+  const inLobby = !state.testPart && ['lobby', 'generating'].includes(state.phase);
+  document.body?.classList?.toggle('feud-lobby', inLobby);
+  document.body?.classList?.toggle('harvey-era', !inLobby && isHarvey());
+  document.body?.classList?.toggle('dawson-era', !inLobby && !isHarvey());
   updateTVDisplay();
   syncFastMicrophone();
   if (state.testPart && state.phase === 'generating') {
@@ -168,13 +163,19 @@ function renderFastMoneyHoldingScreen() {
 function renderLobby() {
   const joined = state.players.some(p => p.id === myPlayerId);
   if (!joined && !isDisplay && pathBits[0] === 'join') return;
-  const admin = state.adminId === myPlayerId;
+  const admin = !isDisplay && joined && state.adminId === myPlayerId;
+  const count = state.players.length;
   const url = `${location.origin}/join/${state.code}`;
-  const roster = admin ? `<div class="players">${state.players.map(playerCard).join('') || '<p>No players yet</p>'}</div>` : `<div class="private-lobby"><div class="player-count">${state.players.length}/10</div><p>${isDisplay ? 'Players have joined.' : 'You’re in!'} Only the player who created the game can see the lobby roster.</p></div>`;
-  app.innerHTML = `<main class="page"><section class="lobby"><div class="lobby-layout"><article class="panel"><h2>${state.mode === 'host' ? 'SCAN TO JOIN' : 'SHARE THIS GAME'}</h2><div class="join-code">${state.code}</div>${state.mode === 'host' ? `<img class="qr" src="/api/room/${state.code}/qr" alt="Join QR code">` : ''}<p class="share-url">${escapeHtml(url)}</p><button class="secondary" id="share">Share link</button><p class="era-label">${isHarvey() ? "STEVE HARVEY ERA" : "RICHARD DAWSON ERA"}</p><p><small>The dynamic announcer is an AI-generated voice.</small></p></article><article class="panel"><h1>${state.phase === 'generating' ? 'Preparing the surveys…' : admin ? `Who’s playing? (${state.players.length}/10)` : 'Waiting for the game to start'}</h1>${roster}${admin && state.phase === 'lobby' ? `<p>You’re the first player, so you start the game.</p><button class="primary" id="start" ${state.players.length < 2 ? 'disabled' : ''}>Start the Game</button>${state.players.length < 2 ? '<p><small>At least two players are needed.</small></p>' : ''}` : state.phase === 'lobby' ? '<p>Waiting for the first player to start…</p>' : ''}</article></div></section></main>`;
-  refreshContestantBadges();
-  document.querySelector('#share').onclick = () => share(url);
-  const start = document.querySelector('#start'); if (start) start.onclick = () => { unlockAudio(); socket.emit('startGame', { code: state.code }, r => { if (!r?.ok) toast(r.error); }); };
+  const logo = '<img class="feud-lobby-logo" src="/assets/feud-lobby-logo.webp" alt="Family Feud">';
+  const tracker = `<div class="feud-join-count" role="status" aria-live="polite"><strong>${count}</strong><span>${count === 1 ? 'contestant joined' : 'contestants joined'}</span></div>`;
+  if (isDisplay) {
+    app.innerHTML = `<main class="feud-join-stage">${logo}<aside class="feud-join-details"><a class="feud-qr-link" href="${escapeHtml(url)}" target="_blank" rel="noopener" aria-label="Open contestant joining page"><img class="feud-qr" src="/api/room/${state.code}/qr" alt="Scan to join the game"></a><div class="feud-scan-label">SCAN TO JOIN</div>${tracker}</aside></main>`;
+    return;
+  }
+  const roster = admin ? `<ul class="feud-lobby-roster">${state.players.map(p => `<li>${escapeHtml(p.name)}${p.connected ? '' : ' (reconnecting…)'}</li>`).join('')}</ul>` : '';
+  app.innerHTML = `<main class="feud-phone-lobby">${logo}${tracker}${roster}${state.phase === 'generating' ? '<p>Preparing the game…</p>' : admin ? `<p>Start when everyone's in.</p><button class="primary" id="start" ${count < 2 ? 'disabled' : ''}>Start the Game</button>${count < 2 ? '<p><small>At least two contestants are needed.</small></p>' : ''}` : '<p>Waiting for the first player to start…</p>'}${state.mode === 'remote' ? '<button class="secondary" id="share">Share join link</button>' : ''}</main>`;
+  const shareButton = document.querySelector('#share'); if (shareButton) shareButton.onclick = () => share(url);
+  const start = document.querySelector('#start'); if (start) start.onclick = () => { unlockAudio(); start.disabled = true; socket.emit('startGame', { code: state.code }, r => { if (!r?.ok) { start.disabled = false; toast(r?.error || 'Could not start the game.'); } }); };
 }
 
 function renderFaceoffBuzzer(){
