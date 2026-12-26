@@ -1006,10 +1006,9 @@ async function createAnnouncement(room, index, part) {
   if(part==='start' && room.era==='combs')return createHostSpeech("Let's start!",room.era);
   const family = room.families[index];
   const combsFamily=room.era==='combs'&&part!=='host';
-  const memberNames=family?.playerIds.map(id=>player(room,id).name) || [];
-  const combsMembers=memberNames.length>1?memberNames.slice(0,-1).join(', ')+' and '+memberNames.at(-1):memberNames[0];
+  const combsMembers=family?.playerIds.map(id=>player(room,id).name.trim().split(/\s+/)[0]).join(', ') || '';
   const harveyFamily=room.era==='harvey'&&part==='name';
-  const lines = part === 'host' ? `And here's your host, ${ERAS[room.era || 'dawson'].name}!` : combsFamily ? (part==='name' ? `${index?'And their opponents, the':'Here to play, the'} ${family.name} family!` : `With ${combsMembers}!`) : harveyFamily ? `${index ? 'And the' : 'And here are your families! The'} ${family.name} family!` : part === 'name' ? `${index ? 'And now, introducing' : 'Introducing'} the ${family.name} family!` : `${family.playerIds.map(id => player(room, id).name).join(', ')}!`;
+  const lines = part === 'host' ? `And here's your host, ${ERAS[room.era || 'dawson'].name}!` : combsFamily ? (part==='name' ? `${index?'And the':'This is the'} ${family.name} family:` : `${combsMembers}. ${index?'On your marks!':'Ready for action!'}`) : harveyFamily ? `${index ? 'And the' : 'And here are your families! The'} ${family.name} family!` : part === 'name' ? `${index ? 'And now, introducing' : 'Introducing'} the ${family.name} family!` : `${family.playerIds.map(id => player(room, id).name).join(', ')}!`;
   const response = await fetch('https://api.openai.com/v1/audio/speech', {
     method: 'POST', signal: AbortSignal.timeout(15000),
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },

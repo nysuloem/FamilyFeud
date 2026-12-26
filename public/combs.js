@@ -36,14 +36,14 @@ async function runCombsIntroduction(){
   const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
   const startPromise=preloadCombsStart();
   const video=document.createElement('video');
-  video.src='/assets/combs-host-intro.mp4';
+  video.src='/assets/combs-host-intro.mp4?v=20261226full';
   video.preload='auto';
   video.playsInline=true;
   video.setAttribute('aria-label','Ray Combs host entrance');
   if(content&&state.families.length)content.innerHTML=combsFamilyIntroduction(state.families[0]);
   const announcements=await announcementsPromise;
   if(state.phase!=='intro')return;
-  startIntroBackgroundMusic('/assets/combs-family-bed.mp3');
+  startIntroBackgroundMusic('/assets/combs-family-bed.mp3?v=20261226full');
   try {
     for(let i=0;i<state.families.length;i++){
       if(state.phase!=='intro')return;

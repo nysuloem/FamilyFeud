@@ -44,19 +44,19 @@ function introHarness({failVideo=false,endEarly=false}={}){
 test('Combs families reveal over music, then start cue precedes video',async()=>{
   const {x,calls,families}=introHarness();
   await x.runCombsIntroduction();
-  assert.deepEqual(calls,['/assets/combs-family-bed.mp3','0:name','door open','0:members','1:name','door open','1:members','bed stopped','start blob','video mounted','/assets/combs-host-intro.mp4']);
+  assert.deepEqual(calls,['/assets/combs-family-bed.mp3?v=20261226full','0:name','door open','0:members','1:name','door open','1:members','bed stopped','start blob','video mounted','/assets/combs-host-intro.mp4?v=20261226full']);
   assert.match(x.dawsonFamilyIntroduction(families[0]),/class="family-introduction"/);
   assert.doesNotMatch(x.dawsonFamilyIntroduction(families[0]),/combs-family-introduction/);
 });
 test('Combs video failure falls back to photo and supplied host audio',async()=>{
   const {x,calls}=introHarness({failVideo:true});
   await x.runCombsIntroduction();
-  assert.deepEqual(calls.slice(-2),['/assets/combs-host-intro.mp4','/assets/combs-intro.mp3']);
+  assert.deepEqual(calls.slice(-2),['/assets/combs-host-intro.mp4?v=20261226full','/assets/combs-intro.mp3']);
 });
 test('leaving intro early stops the family bed without playing video',async()=>{
   const {x,calls}=introHarness({endEarly:true});
   await x.runCombsIntroduction();
-  assert.deepEqual(calls,['/assets/combs-family-bed.mp3','0:name','bed stopped']);
+  assert.deepEqual(calls,['/assets/combs-family-bed.mp3?v=20261226full','0:name','bed stopped']);
 });
 test('TV frame uniformly scales 16:9 resolutions and retains clock clearance',()=>{
   const x=vm.createContext({window:{},document:{}});
@@ -66,4 +66,24 @@ test('TV frame uniformly scales 16:9 resolutions and retains clock clearance',()
   assert.equal(x.tvDisplayScale(3840,2160),2);
   assert.equal(x.tvDisplayScale(1024,768),1024/1920);
   assert.match(source('public/tv-display.css'),/board-only>\.stage:has\(\.harvey-fast-clock\)\{padding-bottom:76px\}/);
+});
+
+test('Combs announcer uses supplied script and first names in the API and fallback',async()=>{
+  const families=[{name:'Brown',playerIds:['a','b']},{name:'Green',playerIds:['c','d']}];
+  const players=[{id:'a',name:'Ada Brown'},{id:'b',name:'Ben Brown'},{id:'c',name:'Cara Green'},{id:'d',name:'Dan Green'}];
+  const expected=['This is the Brown family:','Ada, Ben. Ready for action!','And the Green family:','Cara, Dan. On your marks!'];
+  const audioCalls=[],fallbackCalls=[];
+  const state={era:'combs',families,players};
+  const api=vm.createContext({ERAS,player:(room,id)=>room.players.find(p=>p.id===id),process:{env:{OPENAI_API_KEY:'test'}},AbortSignal,Buffer,fetch:async(url,options)=>{audioCalls.push(JSON.parse(options.body).input);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}}});
+  const server=source('server.js');
+  vm.runInContext(server.slice(server.indexOf('async function createAnnouncement('),server.indexOf('async function createHostSpeech(')),api);
+  const app=source('public/app.js');
+  const browser=vm.createContext({state,isCombs:()=>true,isHarvey:()=>false,speakAsync:async line=>fallbackCalls.push(line)});
+  vm.runInContext(app.slice(app.indexOf('async function playFamilyAnnouncement('),app.indexOf('function playAudioFile(')),browser);
+  for(let i=0;i<2;i++)for(const part of ['name','members']){
+    await api.createAnnouncement(state,i,part);
+    await browser.playFamilyAnnouncement(i,part,{[`${i}:${part}`]:null});
+  }
+  assert.deepEqual(audioCalls,expected);
+  assert.deepEqual(fallbackCalls,expected);
 });
