@@ -13,9 +13,8 @@ async function runCanadaIntroduction(){
   const opening=document.createElement('video');
   opening.src='/assets/canada-opening.mp4';opening.preload='auto';opening.playsInline=true;
   const video=document.createElement('video');
-  video.src='/assets/canada-host-intro.mp4';video.preload='auto';video.playsInline=true;
+  video.src='/assets/canada-opening-host.mp4';video.preload='auto';video.playsInline=true;
   const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
-  const cuePromise=fetch('/api/room/'+state.code+'/announcement?family=0&part=start').then(r=>r.ok&&r.status!==204?r.blob():null).catch(()=>null);
   try{
     if(content)content.innerHTML='<section class="canada-intro-video canada-opening-video"></section>';
     content?.querySelector('.canada-opening-video')?.append(opening);
@@ -31,10 +30,6 @@ async function runCanadaIntroduction(){
       if(state.phase!=='intro')return;
       await playFamilyAnnouncement(i,'members',announcements);
     }
-    if(state.phase!=='intro')return;
-    const cue=await cuePromise;
-    try{if(cue)await playAudioBlob(cue);else await speakAsync('And now the star of our show');}
-    catch{await speakAsync('And now the star of our show');}
     if(state.phase!=='intro')return;
     if(content)content.innerHTML='<section class="canada-intro-video"></section>';
     content?.querySelector('.canada-intro-video')?.append(video);

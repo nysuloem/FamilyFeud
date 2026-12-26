@@ -37,6 +37,6 @@ test('Canadian opening precedes families and host intro, with no music overlap',
     playAudioElement:async(v,_,start)=>{calls.push('play '+v.src);start?.();calls.push('ended');}});
   vm.runInContext(fs.readFileSync('public/canada.js','utf8'),x);
   await x.runCanadaIntroduction();
-  assert.deepEqual(calls,['mount /assets/canada-opening.mp4','play /assets/canada-opening.mp4','ended','bed start','0 name','0 members','1 name','1 members','And now the star of our show','mount /assets/canada-host-intro.mp4','play /assets/canada-host-intro.mp4','bed stop','ended','bed stop']);
+  assert.deepEqual(calls,['mount /assets/canada-opening.mp4','play /assets/canada-opening.mp4','ended','bed start','0 name','0 members','1 name','1 members','mount /assets/canada-opening-host.mp4','play /assets/canada-opening-host.mp4','bed stop','ended','bed stop']);
 });
 test('Canadian survey narration is era-specific',()=>{assert.match(fs.readFileSync('server.js','utf8'),/room\.era === 'canada' \? 'We surveyed 100 Canadians' : 'We asked 100 people'/)});
