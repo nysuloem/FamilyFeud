@@ -1,6 +1,6 @@
 
 .combs-stage,.combs-faceoff { position:relative; container-type:inline-size; width:min(100%,1250px); margin:auto; overflow:hidden; color:#fff5cf; font-family:'Oswald','DM Sans',sans-serif; isolation:isolate; }
-.combs-stage { aspect-ratio:1335/768; background:#c75b16 url('/assets/combs-stage-clean.webp') center/100% 100% no-repeat; }
+.combs-stage { aspect-ratio:1335/768; background:#c75b16 url('/assets/combs-stage-empty.webp') center/100% 100% no-repeat; }
 .combs-faceoff { aspect-ratio:1194/832; background:#334750 url('/assets/combs-faceoff.webp') center/100% 100% no-repeat; }
 /* The four display windows line up with the supplied 1335 x 768 stage image. */
 .combs-board { position:absolute; left:39.32%; width:21.40%; top:22.52%; height:16.15%; padding:.18cqw; display:grid; grid-template-columns:repeat(var(--columns),minmax(0,1fr)); grid-template-rows:repeat(var(--rows),minmax(0,1fr)); gap:.15cqw; background:#26394f; border:.15cqw solid #718ba9; box-shadow:inset 0 0 .25cqw #0009; }
@@ -31,13 +31,15 @@
 .combs-faceoff-player .contestant-portrait img { width:100%; height:100%; object-fit:cover; }
 .combs-faceoff-player strong { text-transform:uppercase; font-size:1.8cqw; background:#202b36; text-align:center; padding:.3cqw .6cqw; width:100%; }
 .combs-faceoff-player.active .contestant-portrait { outline:.3cqw solid #ffe899; }
-.combs-buzzer-panel { position:absolute; left:33%; top:72%; width:34%; height:27%; background:#151517; overflow:hidden; }
-.combs-buzzer-bars { position:absolute; top:8%; bottom:8%; width:47%; left:50%; display:flex; opacity:0; }
+/* The light fills the photographed recessed panel, including its stepped
+   outer corners, while leaving the gold trim and lower emblem untouched. */
+.combs-buzzer-panel { position:absolute; left:30.318%; top:67.909%; width:38.777%; height:32.091%; overflow:hidden; clip-path:polygon(0.22% 1.50%,17.49% .75%,17.49% 12.36%,83.59% 10.86%,83.59% .75%,99.78% 0%,99.78% 28.09%,93.09% 29.21%,93.09% 67.04%,100% 67.04%,100% 100%,84.88% 100%,84.88% 91.39%,21.38% 94.76%,21.38% 100%,1.30% 100%,1.30% 74.91%,7.56% 74.16%,7.56% 31.09%,0% 32.21%); }
+.combs-buzzer-bars { position:absolute; top:0; bottom:0; width:50%; left:50%; display:flex; opacity:0; }
 .combs-buzzer-bars i { flex:1; background:var(--bar); opacity:.94; box-shadow:0 0 1cqw var(--bar); }
 .combs-buzzer-panel.sweep-left .combs-buzzer-bars { opacity:1; transform-origin:left center; animation:combs-sweep-left .65s cubic-bezier(.2,.8,.3,1) both; animation-delay:var(--delay,0s); flex-direction:row-reverse; }
 .combs-buzzer-panel.sweep-right .combs-buzzer-bars { opacity:1; animation:combs-sweep-right .65s cubic-bezier(.2,.8,.3,1) both; animation-delay:var(--delay,0s); }
-@keyframes combs-sweep-left { from{left:50%;transform:scaleX(.15);opacity:.35} to{left:2%;transform:scaleX(1);opacity:1} }
-@keyframes combs-sweep-right { from{left:3%;transform:scaleX(.15);opacity:.35} to{left:51%;transform:scaleX(1);opacity:1} }
+@keyframes combs-sweep-left { from{left:50%;transform:scaleX(.15);opacity:.35} to{left:0%;transform:scaleX(1);opacity:1} }
+@keyframes combs-sweep-right { from{left:0%;transform:scaleX(.15);opacity:.35} to{left:50%;transform:scaleX(1);opacity:1} }
 @media(prefers-reduced-motion:reduce){.combs-buzzer-panel.sweep-left .combs-buzzer-bars,.combs-buzzer-panel.sweep-right .combs-buzzer-bars{animation-duration:.01s}}
 .combs-fast-pair .combs-fast-host { position:absolute; left:1%; top:0; width:53%; height:100%; object-fit:contain; object-position:center bottom; }
 .combs-fast-pair .fast-guest { position:absolute; left:54%; top:12%; width:43%; height:88%; z-index:2; }
