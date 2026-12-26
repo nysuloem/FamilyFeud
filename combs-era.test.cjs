@@ -44,14 +44,14 @@ function introHarness({failVideo=false,endEarly=false}={}){
 test('Combs families reveal over music, then start cue precedes video',async()=>{
   const {x,calls,families}=introHarness();
   await x.runCombsIntroduction();
-  assert.deepEqual(calls,['/assets/combs-family-bed.mp3?v=20261226loop','0:name','door open','0:members','1:name','door open','1:members','start blob','video mounted','/assets/combs-host-intro.mp4?v=20261226full','video playing','bed stopped']);
+  assert.deepEqual(calls,['/assets/combs-family-bed.mp3?v=20261226loop','0:name','door open','0:members','1:name','door open','1:members','start blob','video mounted','/assets/combs-host-intro.mp4?v=20261226extended','video playing','bed stopped']);
   assert.match(x.dawsonFamilyIntroduction(families[0]),/class="family-introduction"/);
   assert.doesNotMatch(x.dawsonFamilyIntroduction(families[0]),/combs-family-introduction/);
 });
 test('Combs video failure falls back to photo and supplied host audio',async()=>{
   const {x,calls}=introHarness({failVideo:true});
   await x.runCombsIntroduction();
-  assert.deepEqual(calls.slice(-3),['/assets/combs-host-intro.mp4?v=20261226full','bed stopped','/assets/combs-intro.mp3']);
+  assert.deepEqual(calls.slice(-3),['/assets/combs-host-intro.mp4?v=20261226extended','bed stopped','/assets/combs-intro.mp3']);
 });
 test('leaving intro early stops the family bed without playing video',async()=>{
   const {x,calls}=introHarness({endEarly:true});
