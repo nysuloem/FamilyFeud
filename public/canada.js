@@ -13,14 +13,13 @@ async function runCanadaIntroduction(){
   const opening=document.createElement('video');
   opening.src='/assets/canada-opening-v2.mp4';opening.preload='auto';opening.playsInline=true;
   const video=document.createElement('video');
-  video.src='/assets/canada-opening-host-v2.mp4';video.preload='auto';video.playsInline=true;
+  video.src='/assets/canada-opening-host-v3.mp4';video.preload='auto';video.playsInline=true;
   const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
   try{
     if(content)content.innerHTML='<section class="canada-intro-video canada-opening-video"></section>';
     content?.querySelector('.canada-opening-video')?.append(opening);
-    try{await playAudioElement(opening);}catch{if(content)content.innerHTML=canadaOpening();}
+    try{await playOpeningWithFamilyBed(opening);}catch{if(content)content.innerHTML=canadaOpening();}
     if(state.phase!=='intro')return;
-    startIntroBackgroundMusic('/assets/harvey-family-intro-bed.mp3');
     const announcements=await announcementsPromise;
     for(let i=0;i<state.families.length;i++){
       if(state.phase!=='intro')return;

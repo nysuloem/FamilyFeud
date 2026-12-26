@@ -12,12 +12,15 @@ function prepareHarveyHostVideo(){
 }
 async function runHarveyIntroduction(){
   const content=document.querySelector('#introContent');
-  if(content)content.innerHTML=harveyOpeningLogo();
   const announcementsPromise=preloadFamilyAnnouncements(['name']);
   const video=prepareHarveyHostVideo();
-  await playHarveyOpeningIntoMusic(content);
-  const announcements=await announcementsPromise;
   try{
+    if(content)content.innerHTML='<section class="harvey-opening-video"></section>';
+    content?.querySelector('.harvey-opening-video')?.append(video);
+    try{await playOpeningWithFamilyBed(video);}
+    catch{if(content)content.innerHTML=harveyHostCard();}
+    if(state.phase!=='intro')return;
+    const announcements=await announcementsPromise;
     for(let index=0;index<state.families.length;index++){
       if(state.phase!=='intro')return;
       if(content)content.innerHTML=harveyFamilyIntroduction(state.families[index]);
@@ -26,32 +29,7 @@ async function runHarveyIntroduction(){
       if(state.phase!=='intro')return;
       await new Promise(resolve=>setTimeout(resolve,450));
     }
-    if(state.phase!=='intro')return;
-    if(content)content.innerHTML='<section class="harvey-opening-video"></section>';
-    content?.querySelector('.harvey-opening-video')?.append(video);
-    try {
-      await playAudioElement(video,undefined,()=>stopIntroBackgroundMusic(0));
-    } catch {
-      await stopIntroBackgroundMusic(0);
-      if(state.phase!=='intro')return;
-      if(content)content.innerHTML=harveyHostCard();
-      await playAudioFile('/assets/harvey-return.mp3');
-    }
-    if(state.phase!=='intro')return;
-    await new Promise(resolve=>setTimeout(resolve,300));
-  }finally{
-    await stopIntroBackgroundMusic(0);
-  }
-}
-async function playHarveyOpeningIntoMusic(content){
-  let bedStarted=false,steveShown=false,bedTimer=null,steveTimer=null;
-  await playAudioElement(new Audio('/assets/harvey-opening.mp3'),undefined,()=>{
-    steveTimer=setTimeout(()=>{steveShown=true;if(content)content.innerHTML=harveyHostCard();},7000);
-    bedTimer=setTimeout(()=>{bedStarted=true;startIntroBackgroundMusic('/assets/harvey-family-intro-bed.mp3');},16600);
-  });
-  clearTimeout(steveTimer);clearTimeout(bedTimer);
-  if(!steveShown&&content)content.innerHTML=harveyHostCard();
-  if(!bedStarted)startIntroBackgroundMusic('/assets/harvey-family-intro-bed.mp3');
+  }finally{await stopIntroBackgroundMusic(0);}
 }
 function harveyFamilyIntroduction(family){
   return `<section class="harvey-family-intro"><header><span>MEET THE FAMILY</span><h1>${escapeHtml(family.name)}</h1></header><div class="harvey-intro-lineup">${family.playerIds.map(id=>{const p=state.players.find(p=>p.id===id);return `<article>${contestantPortrait(p, 'harvey')}</article>`}).join('')}</div><div class="harvey-intro-rail">FAMILY FEUD</div></section>`;

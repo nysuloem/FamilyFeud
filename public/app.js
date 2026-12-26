@@ -189,7 +189,7 @@ function renderFaceoffBuzzer(){
 
 function renderIntro() {
   if (introRun && document.querySelector('#introContent')) return;
-  const opening = isCanada() ? canadaOpening() : isHarvey() ? harveyOpeningLogo() : isCombs() ? (state.families?.length ? combsFamilyIntroduction(state.families[0]) : '') : dawsonOpeningTitle();
+  const opening = isCanada() ? canadaOpening() : isHarvey() ? '<section class="harvey-opening-video"></section>' : isCombs() ? (state.families?.length ? combsFamilyIntroduction(state.families[0]) : '') : dawsonOpeningTitle();
   app.innerHTML = `${testToolbar()}<section class="intro-overlay"><div class="intro-content" id="introContent">${opening}</div></section>`;
   runIntro();
 }
@@ -267,16 +267,29 @@ async function playFamilyAnnouncement(index, part, preloaded){
 
 function playAudioFile(src){return playAudioElement(new Audio(src))}
 function playAudioBlob(blob){return playAudioElement(new Audio(URL.createObjectURL(blob)))}
-function startIntroBackgroundMusic(src='/assets/dawson-family-intro-bed.mp3'){
+function startIntroBackgroundMusic(src='/assets/dawson-family-intro-bed.mp3',volume=.3){
   stopIntroBackgroundMusic(0);
   const audio=new Audio(src);
-  audio.loop=true;audio.volume=.3;
+  audio.loop=true;audio.volume=volume;
   const retry=()=>{
     blockedAudio.delete(retry);
     if(introBackgroundAudio?.audio!==audio)return;
     audio.play().catch(error=>{if(error.name==='NotAllowedError'){blockedAudio.add(retry);offerSoundUnlock();}});
   };
   introBackgroundAudio={audio,retry};retry();return audio;
+}
+// Start the new instrumental bed during the final second of a modern opening.
+async function playOpeningWithFamilyBed(video){
+  let started=false;
+  const startBed=()=>{
+    if(started||state.phase!=='intro')return;
+    started=true;
+    startIntroBackgroundMusic('/assets/modern-family-intro-bed.mp3',.20);
+  };
+  const check=()=>{if(Number.isFinite(video.duration)&&video.duration-video.currentTime<=1)startBed();};
+  video.addEventListener('timeupdate',check);
+  try{await playAudioElement(video,undefined,check);}
+  finally{video.removeEventListener('timeupdate',check);startBed();}
 }
 function stopIntroBackgroundMusic(duration=550){
   const current=introBackgroundAudio;introBackgroundAudio=null;
@@ -530,7 +543,7 @@ function val(sel){return document.querySelector(sel)?.value.trim()||''}
 function saveSession(){session={code:roomCode,playerId:myPlayerId};localStorage.setItem('feudSession',JSON.stringify(session))}
 function escapeHtml(v=''){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000)}
-function flashStrike(count=1){const el=document.createElement('div');el.className=(isHarvey()||isCanada())?'strike-flash harvey-strike':'strike-flash';el.innerHTML=Array.from({length:Math.min(3,count)},()=>`<span class="strike-frame"><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M18 16L82 114M82 16L18 114" stroke="#a92d1e" stroke-width="24" stroke-linecap="square"/></svg></span>`).join('');document.body.append(el);setTimeout(()=>el.remove(),1250)}
+function flashStrike(count=1){const el=document.createElement('div');const modern=isHarvey()||isCanada();el.className=modern?'strike-flash harvey-strike modern-strike':'strike-flash';el.innerHTML=Array.from({length:Math.min(3,count)},()=>modern?'<img class="modern-strike-image" src="/assets/modern-strike.webp" alt="Strike">':`<span class="strike-frame"><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M18 16L82 114M82 16L18 114" stroke="#a92d1e" stroke-width="24" stroke-linecap="square"/></svg></span>`).join('');document.body.append(el);setTimeout(()=>el.remove(),1250)}
 async function share(url){try{if(navigator.share)await navigator.share({title:'Join our Family Feud game',url});else{await navigator.clipboard.writeText(url);toast('Join link copied!')}}catch{}}
 function unlockAudio(){
   audioEnabled=true;

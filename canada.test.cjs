@@ -27,17 +27,17 @@ test('Canadian intro uses family portraits and maple arch',()=>{
   assert.match(html,/canada-maple-wall/);assert.match(html,/canada-arch-lamps/);
   assert.match(html,/First FAMILY/);
 });
-test('Canadian opening precedes families and host intro, with no music overlap',async()=>{
+test('Canadian opening precedes families and host intro, with a one-second opening music overlap',async()=>{
   const calls=[];
   const content={innerHTML:'',querySelector:()=>({append:v=>calls.push('mount '+v.src)})};
   const x=vm.createContext({state:{...state,phase:'intro'},escapeHtml:String,contestantPortrait:p=>p.name,
     document:{querySelector:()=>content,createElement:()=>({})},fetch:async()=>({ok:false}),
     preloadFamilyAnnouncements:async()=>[],playFamilyAnnouncement:async(i,part)=>calls.push(i+' '+part),refreshContestantBadges(){},
-    speakAsync:async s=>calls.push(s),startIntroBackgroundMusic:()=>calls.push('bed start'),stopIntroBackgroundMusic:async()=>calls.push('bed stop'),
+    speakAsync:async s=>calls.push(s),playOpeningWithFamilyBed:async v=>{calls.push('play '+v.src,'bed start','ended');},stopIntroBackgroundMusic:async()=>calls.push('bed stop'),
     playAudioElement:async(v,_,start)=>{calls.push('play '+v.src);start?.();calls.push('ended');}});
   vm.runInContext(fs.readFileSync('public/canada.js','utf8'),x);
   await x.runCanadaIntroduction();
-  assert.deepEqual(calls,['mount /assets/canada-opening-v2.mp4','play /assets/canada-opening-v2.mp4','ended','bed start','0 name','0 members','1 name','1 members','mount /assets/canada-opening-host-v2.mp4','play /assets/canada-opening-host-v2.mp4','bed stop','ended','bed stop']);
+  assert.deepEqual(calls,['mount /assets/canada-opening-v2.mp4','play /assets/canada-opening-v2.mp4','bed start','ended','0 name','0 members','1 name','1 members','mount /assets/canada-opening-host-v3.mp4','play /assets/canada-opening-host-v3.mp4','bed stop','ended','bed stop']);
 });
 test('Canadian survey narration is era-specific',()=>{assert.match(fs.readFileSync('server.js','utf8'),/room\.era === 'canada' \? 'We surveyed 100 Canadians' : 'We asked 100 people'/)});
 
