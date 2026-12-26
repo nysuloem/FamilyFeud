@@ -740,7 +740,7 @@ function revealRemainingAnswer(room, remaining) {
   }
   const index = remaining.shift(); const answer = boardFor(room).answers[index];
   room.message = `${answer.text} — ${answer.points}`; revealSlot(room, index);
-  runHostedCue(room, `Number ${index + 1}. ${answer.text}. ${answer.points} people gave that answer.`, null, () => revealRemainingAnswer(room, remaining));
+  runHostedCue(room, `Number ${index + 1}. ${answer.text}.`, null, () => revealRemainingAnswer(room, remaining));
 }
 
 function beginFastMoney(room) {
