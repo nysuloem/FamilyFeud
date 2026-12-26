@@ -33,7 +33,7 @@ function dawsonHostIntroduction() {
 
 function prepareDawsonHostVideo(){
   const video=document.createElement('video');
-  video.src='/assets/dawson-host-intro.mp4';
+  video.src='/assets/dawson-host-intro.mp4?v=20261226start';
   video.preload='auto';
   video.playsInline=true;
   video.setAttribute('aria-label','Richard Dawson host entrance');

@@ -11,13 +11,13 @@ test('Dawson host video retains bed until playing and waits for video end',async
  const {x,content,calls,v}=harness();
  assert.equal(x.prepareDawsonHostVideo(),v);assert.equal(v.preload,'auto');assert.equal(v.playsInline,true);
  await x.playDawsonHostVideo(content,v);
- assert.deepEqual(calls,['mounted','/assets/dawson-host-intro.mp4','music stopped','playing','ended']);
+ assert.deepEqual(calls,['mounted','/assets/dawson-host-intro.mp4?v=20261226start','music stopped','playing','ended']);
  assert.match(content.innerHTML,/dawson-opening-video/);
 });
 test('Dawson host media failure preserves prior photo/audio fallback',async()=>{
  const {x,content,calls,v}=harness(true);x.prepareDawsonHostVideo();
  await x.playDawsonHostVideo(content,v);
- assert.deepEqual(calls,['mounted','/assets/dawson-host-intro.mp4','music stopped','/assets/intro-theme.mp3']);
+ assert.deepEqual(calls,['mounted','/assets/dawson-host-intro.mp4?v=20261226start','music stopped','/assets/intro-theme.mp3']);
  assert.match(content.innerHTML,/richard-dawson-isolated.png/);
 });
 test('Dawson podium is aligned to supplied photo and only winning side lights',()=>{
@@ -29,7 +29,7 @@ test('Dawson podium is aligned to supplied photo and only winning side lights',(
  const css=source('public/dawson.css');
  assert.match(css,/dawson-faceoff-new.webp/);
  assert.match(css,/aspect-ratio:1155\/864/);
- assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\):not\(\.dawson-opening-title\)/);
+ assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\)/);
  assert.match(source('public/tv-display.css'),/--scene-ratio:1155 \/ 864/);
 });
 test('Dawson host clip follows both family announcements and precedes souvenir',()=>{
@@ -45,6 +45,14 @@ test('Dawson reveal uses the uploaded wooden frame with a fitted window',()=>{
  const css=source('public/dawson.css');
  assert.match(css,/url\('\/assets\/dawson-classic-frame.webp'\)/);
  assert.match(css,/aspect-ratio:976\/737/);
- assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\):not\(\.dawson-opening-title\) .family-reveal-window/);
+ assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\) .family-reveal-window/);
  assert.ok(fs.statSync('public/assets/dawson-classic-frame.webp').size>0);
+});
+
+test('opening title has the wooden frame before the first family',()=>{
+ const css=source('public/dawson.css');
+ const {x}=harness();
+ assert.match(x.dawsonOpeningTitle(),/class="family-introduction dawson-opening-title"/);
+ assert.doesNotMatch(css,/\.family-introduction:not\(\.combs-family-introduction\):not\(\.dawson-opening-title\)/);
+ assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\)::before/);
 });
