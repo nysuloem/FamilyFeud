@@ -1,0 +1,35 @@
+.canada-era,.canada-era .game-shell,.canada-era .intro-overlay,.canada-era .faceoff-phone{background:#10162c}
+.canada-opening-title,.canada-intro-family{background:radial-gradient(ellipse at 50% 0%,#a81d30,#190d2b 85%);border:5px solid #e6bd6d;color:#fff;text-align:center;width:min(92%,1300px);padding:3%;border-radius:20px}
+.canada-opening-title span{font-size:clamp(72px,15vw,200px)}.canada-opening-title h1,.canada-intro-family h1{font-size:clamp(26px,5vw,82px);margin:0 0 3%;letter-spacing:.04em}
+.canada-intro-family>div{display:flex;justify-content:center;gap:1%;height:min(48vh,500px)}.canada-intro-family .contestant-portrait{width:20%;height:100%;overflow:hidden;border:3px solid #cbae7c}.canada-intro-family img{height:100%;width:100%;object-fit:cover}
+.canada-intro-video{width:min(100%,1760px);aspect-ratio:16/9;background:#000;display:grid;place-items:center;overflow:hidden}.canada-intro-video video,.canada-intro-video img{width:100%;height:100%;object-fit:contain}
+.tv-display.canada-era .intro-content{container-type:size}.tv-display .canada-intro-video{width:min(100%,calc(100cqh * 16 / 9));max-height:100%}
+.canada-faceoff,.canada-stage,.canada-fast-board,.canada-fast-play{position:relative;container-type:inline-size;width:min(100%,1300px);margin:auto;overflow:hidden;isolation:isolate;aspect-ratio:var(--scene-ratio);font-family:'Oswald','DM Sans',sans-serif;color:white}
+.canada-faceoff{--scene-ratio:1326 / 768;background:url('/assets/canada-faceoff.webp') center/100% 100% no-repeat}
+.canada-faceoff-player{position:absolute;top:17%;height:55%;width:24%}.canada-faceoff-player.side-0{left:1%}.canada-faceoff-player.side-1{right:1%}.canada-faceoff-player .contestant-portrait{height:100%;width:100%;overflow:hidden;border:2px solid #efd5aa;border-radius:6px}.canada-faceoff-player img{height:100%;width:100%;object-fit:cover}
+.canada-podium{position:absolute;pointer-events:none;top:80.9%;height:19.1%;width:19%;border-radius:22% 22% 0 0;border:.55cqw solid transparent}.canada-podium.side-0{left:26.3%}.canada-podium.side-1{left:55.1%}
+.canada-podium.lit{border-color:#fff;box-shadow:0 0 1.2cqw white,inset 0 0 .8cqw white}
+.canada-podium.lit i{position:absolute;inset:41% 20% 0;background:radial-gradient(circle,#fff 0 .41cqw,transparent .51cqw) 0 0/1.5cqw 1.5cqw;filter:drop-shadow(0 0 .45cqw white)}
+.canada-podium.lit b{position:absolute;top:-8.5cqw;left:-1.7cqw;right:-1.7cqw;height:1.35cqw;background:#fff;box-shadow:0 0 1cqw #fff}
+.canada-stage{--scene-ratio:16 / 9;background:linear-gradient(155deg,#1d1736,#091951 65%,#6d1728);border:1cqw solid #b9884c;border-radius:1cqw;display:flex;flex-direction:column;align-items:center;gap:1.4cqw;padding:2cqw}
+.canada-bank{font-size:5cqw;font-weight:700;color:#fff;text-align:center;line-height:1.05;background:#0c1735;padding:.4cqw 4cqw;border-radius:.5cqw;border:.18cqw solid #bf995d}
+.canada-survey-grid{height:44%;width:84%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows),1fr);grid-auto-flow:column;gap:.65cqw}
+.canada-answer{display:flex;align-items:center;justify-content:center;background:#283960;border:2px solid #7793bf;border-radius:.4cqw;padding:0 1cqw;font-size:2.7cqw;line-height:1;min-width:0;overflow:hidden}
+.canada-answer.covered{background:#344e80;color:#f6d4ab}.canada-answer.revealed{justify-content:space-between;background:#121b33;text-transform:uppercase}.canada-answer-label{min-width:0;overflow:hidden;white-space:nowrap}.canada-answer b{color:#f6d4ab;margin-left:.6cqw}
+.canada-teams{position:relative;width:100%;flex:1;min-height:0}.canada-stage .harvey-family{bottom:0;height:100%;width:43%}.canada-stage .harvey-family-0{left:2%}.canada-stage .harvey-family-1{right:2%}
+.canada-fast-board{--scene-ratio:1758 / 991;background:url('/assets/canada-fast-board.webp') center/100% 100% no-repeat}
+.canada-fast-row{position:absolute;top:calc(17.45% + var(--row)*11.2%);width:38%;height:8.6%;display:grid;grid-template-columns:84% 14%;gap:2%;color:white;font-weight:700;font-size:3.85cqw;line-height:1;align-items:stretch;isolation:isolate}
+.canada-fast-row.col-0{left:11.1%}.canada-fast-row.col-1{left:50.8%}
+.canada-fast-row span,.canada-fast-row b{display:flex;align-items:center;background:#000;overflow:hidden;white-space:nowrap;text-transform:uppercase;border-radius:.25cqw}
+.canada-fast-row span{padding:0 .65cqw}.canada-fast-row b{justify-content:center}
+.canada-fast-row span.sweeping{animation:canada-answer-show .65s linear both;animation-delay:var(--elapsed)}
+.canada-red-block{position:absolute;top:3%;height:94%;width:13.5%;left:86%;background:linear-gradient(#f47a7a,#a90000 55%,#7a0808);border:.18cqw solid #ed5454;box-shadow:inset 0 0 0 .2cqw #a83030;border-radius:.4cqw;animation:canada-block-slide .65s linear both;animation-delay:var(--elapsed)}
+@keyframes canada-block-slide{from{left:0}to{left:86%}}@keyframes canada-answer-show{from{color:transparent;clip-path:inset(0 100% 0 0)}to{color:white;clip-path:inset(0)}}
+.canada-fast-total{position:absolute;left:29.7%;top:74.5%;width:18.9%;height:8.6%;display:flex;justify-content:space-between;align-items:center;font-size:3.8cqw;background:#000;border-radius:.25cqw;padding:0 .55cqw;font-weight:700}
+.canada-payout{position:absolute;top:6%;width:100%;text-align:center;font-size:4cqw;color:#fff;font-weight:700}
+.canada-fast-play{--scene-ratio:16 / 9;background:radial-gradient(ellipse,#23468b,#111527 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw}.canada-fast-title{font-size:5cqw;font-weight:700}.canada-fast-play .contestant-portrait{height:62%;width:30%;overflow:hidden;border:.2cqw solid #f0ae67}.canada-fast-play img{height:100%;width:100%;object-fit:cover}.canada-clock{font-size:5cqw;font-weight:700}
+.tv-display .stage>:is(.canada-stage,.canada-faceoff,.canada-fast-board,.canada-fast-play){width:min(100cqw,calc(100cqh * var(--scene-ratio)));height:auto;max-height:none;max-width:none;margin:0}
+@media(prefers-reduced-motion:reduce){.canada-fast-row span.sweeping,.canada-red-block{animation-duration:.01s}}
+
+.canada-fast-row::before{content:"";position:absolute;left:0;width:84%;height:100%;background:#000;border-radius:.25cqw;z-index:-1}
+.canada-stage .harvey-family{display:flex;flex-direction:column;justify-content:flex-end}.canada-stage .harvey-players{min-height:0;flex:1;align-items:flex-end}.canada-stage .harvey-players article{max-height:100%;overflow:hidden}.canada-stage .harvey-players img{max-height:100%;object-fit:cover}

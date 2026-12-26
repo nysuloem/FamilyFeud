@@ -61,7 +61,7 @@ function showLanding() {
 
 function showTestMenu() {
   clearInterval(bankStatusTimer);
-  app.innerHTML = `<main class="page"><section class="panel test-setup"><h1>TEST MODE</h1><p>Rehearse on your own. Two sample families are provided; you control whichever contestant is up. The normal AI host, judging, 15-second guesses, microphone, and reveals stay active.</p><p>Test mode deliberately repeats the same sample questions. Regular games draw unused surveys from a separate bank. Rehearsals do not consume that bank. AI audio, judging, and optional image generation use your configured API.</p><label>Era to rehearse<select id="testEra"><option value="dawson">Richard Dawson</option><option value="harvey">Steve Harvey</option><option value="combs">Ray Combs</option><option value="random">Surprise me</option></select></label><label>Your contestant name <input id="testName" maxlength="24" value="Alex"></label><details><summary>Optional: use your photo and test the introduction souvenir</summary><div class="photo-row"><img class="photo-preview" id="testPreview" alt="Your optional photo"><label class="secondary file-button">Upload your photo<input type="file" id="testPhoto" accept="image/*"></label></div><label class="consent-check"><input type="checkbox" id="testKissConsent"><span>I am 18 or older, this is my photo, and I agree that OpenAI may create an obviously fictional Richard Dawson greeting-kiss souvenir using it. This is optional and only runs in a Richard Dawson introduction test.</span></label></details><div class="test-actions"><button class="primary" data-test-part="intro">Test Introduction + Main Game</button><button class="primary" data-test-part="fast">Test Fast Money</button></div><p>Fast Money includes player selection, both timed halves, both reveals, and the final payout.</p><a href="/">Back to regular games</a></section></main>`;
+  app.innerHTML = `<main class="page"><section class="panel test-setup"><h1>TEST MODE</h1><p>Rehearse on your own. Two sample families are provided; you control whichever contestant is up. The normal AI host, judging, 15-second guesses, microphone, and reveals stay active.</p><p>Test mode deliberately repeats the same sample questions. Regular games draw unused surveys from a separate bank. Rehearsals do not consume that bank. AI audio, judging, and optional image generation use your configured API.</p><label>Era to rehearse<select id="testEra"><option value="dawson">Richard Dawson</option><option value="harvey">Steve Harvey</option><option value="combs">Ray Combs</option><option value="canada">Gerry Dee (Canada)</option><option value="random">Surprise me</option></select></label><label>Your contestant name <input id="testName" maxlength="24" value="Alex"></label><details><summary>Optional: use your photo and test the introduction souvenir</summary><div class="photo-row"><img class="photo-preview" id="testPreview" alt="Your optional photo"><label class="secondary file-button">Upload your photo<input type="file" id="testPhoto" accept="image/*"></label></div><label class="consent-check"><input type="checkbox" id="testKissConsent"><span>I am 18 or older, this is my photo, and I agree that OpenAI may create an obviously fictional Richard Dawson greeting-kiss souvenir using it. This is optional and only runs in a Richard Dawson introduction test.</span></label></details><div class="test-actions"><button class="primary" data-test-part="intro">Test Introduction + Main Game</button><button class="primary" data-test-part="fast">Test Fast Money</button></div><p>Fast Money includes player selection, both timed halves, both reveals, and the final payout.</p><a href="/">Back to regular games</a></section></main>`;
   let photo = '';
   document.querySelector('#testPhoto').onchange = async event => {
     const file = event.target.files[0]; if (!file) return;
@@ -138,7 +138,8 @@ function render() {
   document.body?.classList?.toggle('feud-lobby', inLobby);
   document.body?.classList?.toggle('harvey-era', !inLobby && isHarvey());
   document.body?.classList?.toggle('combs-era', !inLobby && isCombs());
-  document.body?.classList?.toggle('dawson-era', !inLobby && !isHarvey() && !isCombs());
+  document.body?.classList?.toggle('canada-era', !inLobby && isCanada());
+  document.body?.classList?.toggle('dawson-era', !inLobby && !isHarvey() && !isCombs() && !isCanada());
   updateTVDisplay();
   syncFastMicrophone();
   if (state.testPart && state.phase === 'generating') {
@@ -188,7 +189,7 @@ function renderFaceoffBuzzer(){
 
 function renderIntro() {
   if (introRun && document.querySelector('#introContent')) return;
-  const opening = isHarvey() ? harveyOpeningLogo() : isCombs() ? (state.families?.length ? combsFamilyIntroduction(state.families[0]) : '') : dawsonOpeningTitle();
+  const opening = isCanada() ? canadaOpening() : isHarvey() ? harveyOpeningLogo() : isCombs() ? (state.families?.length ? combsFamilyIntroduction(state.families[0]) : '') : dawsonOpeningTitle();
   app.innerHTML = `${testToolbar()}<section class="intro-overlay"><div class="intro-content" id="introContent">${opening}</div></section>`;
   runIntro();
 }
@@ -198,6 +199,7 @@ async function runIntro() {
   if (state.mode !== 'remote' && !isDisplay) return;
   introRun = true;
   try {
+    if (isCanada()) { await runCanadaIntroduction(); return; }
     if (isHarvey()) { await runHarveyIntroduction(); return; }
     if (isCombs()) { await runCombsIntroduction(); return; }
     // The sequence is deliberate: opening clip, family introductions over the
@@ -316,7 +318,7 @@ function renderGame() {
   clearInterval(fastTimer); introRun = false;
   const round = state.round >= 0 ? state.game.rounds[state.round] : null;
   const faceoffScene = showFaceoffScene();
-  const gameStage = isHarvey() ? (faceoffScene ? harveyFaceoff() : round ? harveyStage(round) : harveyFastStage()) : isCombs() ? (faceoffScene ? combsFaceoff() : round ? combsStage(round) : dawsonFastStage()) : (faceoffScene ? dawsonFaceoff() : round ? dawsonStage(round) : dawsonFastStage());
+  const gameStage = isCanada() ? (faceoffScene ? canadaFaceoff() : round ? canadaStage(round) : canadaFastStage()) : isHarvey() ? (faceoffScene ? harveyFaceoff() : round ? harveyStage(round) : harveyFastStage()) : isCombs() ? (faceoffScene ? combsFaceoff() : round ? combsStage(round) : dawsonFastStage()) : (faceoffScene ? dawsonFaceoff() : round ? dawsonStage(round) : dawsonFastStage());
   const tvOnlyBoard = isDisplay;
   const hideNarration = isDisplay || !!state.testPart;
   app.innerHTML = `${testToolbar()}<main class="game-shell ${faceoffScene ? 'faceoff-layout' : ''} ${tvOnlyBoard ? 'board-only' : ''}"><section class="stage">${gameStage}${closingStage === 'celebration' ? celebrationOverlay() : ''}</section>${hideNarration ? '' : `<div class="status-banner">${escapeHtml(state.message)}</div>`}${tvOnlyBoard ? '' : `<section class="controls" id="controls">${phoneStrikes()}${controls()}${rereadControl()}${goodAnswerControl()}</section>`}</main>`;
@@ -390,7 +392,7 @@ function playClosingAudio(src) {
 
 // Refit after every reveal, font load and resize; retain the full answer text.
 function fitBoardLabels() {
-  for (const label of document.querySelectorAll?.('.dawson-label, .harvey-slot.revealed > span, .combs-answer-label') || []) {
+  for (const label of document.querySelectorAll?.('.dawson-label, .harvey-slot.revealed > span, .combs-answer-label, .canada-answer-label, .canada-fast-row span') || []) {
     label.style.fontSize = '';
     const style = getComputedStyle(label);
     const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
@@ -519,7 +521,7 @@ function passFastQuestion() {
   });
 }
 function scoreCard(i,right=false){const f=state.families[i];return `<div class="family-score ${right?'right':''}"><div>${f?`${escapeHtml(f.name)}<br><small>FAMILY</small>`:'FAMILY'}</div><div class="score-number">${state.scores[i]||0}</div></div>`}
-function playerCard(p){return `<div class="player-card">${contestantPortrait(p, isHarvey()?'harvey':isCombs()?'combs':'dawson')}${p.connected?'':'<small>Reconnecting…</small>'}</div>`}
+function playerCard(p){return `<div class="player-card">${contestantPortrait(p, (isHarvey()||isCanada())?'harvey':isCombs()?'combs':'dawson')}${p.connected?'':'<small>Reconnecting…</small>'}</div>`}
 function familyPanel(f){return `<article class="family-panel"><h2>${escapeHtml(f.name)} FAMILY</h2><div class="family-list">${f.playerIds.map(id=>playerCard(state.players.find(p=>p.id===id))).join('')}</div></article>`}
 function familyIndex(){return state.families.findIndex(f=>f.playerIds.includes(myPlayerId))}
 function names(f){return f.playerIds.map(id=>state.players.find(p=>p.id===id)?.name).filter(Boolean).join(', ')}
@@ -528,7 +530,7 @@ function val(sel){return document.querySelector(sel)?.value.trim()||''}
 function saveSession(){session={code:roomCode,playerId:myPlayerId};localStorage.setItem('feudSession',JSON.stringify(session))}
 function escapeHtml(v=''){return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
 function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000)}
-function flashStrike(count=1){const el=document.createElement('div');el.className=isHarvey()?'strike-flash harvey-strike':'strike-flash';el.innerHTML=Array.from({length:Math.min(3,count)},()=>`<span class="strike-frame"><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M18 16L82 114M82 16L18 114" stroke="#a92d1e" stroke-width="24" stroke-linecap="square"/></svg></span>`).join('');document.body.append(el);setTimeout(()=>el.remove(),1250)}
+function flashStrike(count=1){const el=document.createElement('div');el.className=(isHarvey()||isCanada())?'strike-flash harvey-strike':'strike-flash';el.innerHTML=Array.from({length:Math.min(3,count)},()=>`<span class="strike-frame"><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M18 16L82 114M82 16L18 114" stroke="#a92d1e" stroke-width="24" stroke-linecap="square"/></svg></span>`).join('');document.body.append(el);setTimeout(()=>el.remove(),1250)}
 async function share(url){try{if(navigator.share)await navigator.share({title:'Join our Family Feud game',url});else{await navigator.clipboard.writeText(url);toast('Join link copied!')}}catch{}}
 function unlockAudio(){
   audioEnabled=true;
@@ -546,7 +548,7 @@ async function playHostSpeech(url,text,cueId,sound){
   let didStart=false;
   const started=()=>{
     if(signal.aborted||didStart)return;didStart=true;
-    if(sound==='faceoff_walkup'&&!isCombs()){session.music=new Audio(isHarvey()?'/assets/harvey-faceoff-walkup.mp3':'/assets/faceoff-walkup.mp3');session.music.volume=.3;session.music.play().catch(()=>{});}
+    if(sound==='faceoff_walkup'){session.music=new Audio((isHarvey()||isCanada())?'/assets/harvey-faceoff-walkup.mp3':'/assets/faceoff-walkup.mp3');session.music.volume=.3;session.music.play().catch(()=>{});}
     if(isAudioController())socket.emit('cueStarted',{code:roomCode,cueId});
   };
   let objectUrl;

@@ -65,3 +65,7 @@
 .combs-family-introduction .intro-family-rail { background:linear-gradient(#ffdf6b,#d89b32);border-top-color:#ffeaa0;color:#772211; }
 .tv-display.combs-era .intro-content { container-type:size; }
 .tv-display.combs-era .combs-opening { width:min(100%,calc(100cqh * 16 / 9));max-height:100%; }
+
+/* Fixed 12-panel board, with inactive panels blending with the blue stage. */
+.combs-slot.unused { background:radial-gradient(circle,#9eb5d3 0 .075cqw,transparent .10cqw) 0 0/.63cqw .65cqw,#4a647e; border-color:#718ba9; }
+.combs-slot { font-size:.91cqw; }.combs-slot-number {font-size:.91cqw;}

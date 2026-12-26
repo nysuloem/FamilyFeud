@@ -41,7 +41,7 @@ test('only first joined player can start, and only with two or more contestants'
 });
 test('failed survey reservation leaves the era hidden',async()=>{
   const h=harness(),room=h.create();room.adminId='first';room.players=[{id:'first'},{id:'second'}];h.fail();
-  assert.equal((await h.start(room,'first')).ok,false);assert.equal(room.phase,'lobby');assert.equal(room.era,null);assert.equal(h.draws(),0);
+  assert.equal((await h.start(room,'first')).ok,false);assert.equal(room.phase,'lobby');assert.equal(room.era,null);assert.equal(h.draws(),1);
 });
 test('TV lobby shows artwork, QR, count only; first phone controls start',()=>{
   const context={state:{phase:'lobby',mode:'host',code:'ABCD',players:[],adminId:null},app:{innerHTML:''},isDisplay:true,myPlayerId:null,pathBits:[],location:{origin:'https://test.example'},escapeHtml:String,document:{querySelector:()=>null}};
@@ -55,3 +55,4 @@ test('root automatically requests a host room, with remote and test paths retain
   assert.match(app,/function showLanding\(\)[\s\S]+?createRoom\('host', true\)/);
   assert.match(app,/has\('test'\)\) showTestMenu\(\)/);assert.match(app,/has\('remote'\)\) createRoom\('remote', true\)/);
 });
+

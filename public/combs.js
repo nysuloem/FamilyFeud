@@ -3,8 +3,7 @@ function isCombs(){ return state?.era === 'combs'; }
 
 // Original survey panels placed over the user's supplied stage photography.
 function combsBoard(round){
-  const count=Math.min(8,round.answers.length);
-  const columns=count>6?2:1, rows=columns===2?4:Math.max(1,count);
+  const columns=2, rows=6;
   return `<div class="combs-board" aria-label="Survey answers" style="--columns:${columns};--rows:${rows}">${Array.from({length:columns*rows},(_,i)=>{
     const a=round.answers[i];
     return `<div class="combs-slot ${a?.text?'revealed':'covered'} ${a?'':'unused'}" data-board-slot="${i}" style="grid-row:${i%rows+1};grid-column:${Math.floor(i/rows)+1}" title="${escapeHtml(a?.text||'')}">${a?.text?`<span class="combs-answer-label">${escapeHtml(a.text)}</span><b>${a.points}</b>`:a?`<span class="combs-slot-number">${i+1}</span>`:''}</div>`;

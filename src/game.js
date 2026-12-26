@@ -113,6 +113,24 @@ function matchAnswer(guess, answers, revealed = []) {
   return best;
 }
 
+function generousMatch(guess, answers, revealed = []) {
+  const normalizeConcept = value => normalize(value).replace(/\b(thread|string)\b/g,'thread');
+  const n = normalizeConcept(guess || '');
+  if (!n) return null;
+  const exact = [], related = [];
+  answers.forEach((answer,index)=>{
+    if(revealed.includes(index))return;
+    const variants=[answer.text,...(answer.aliases||[])].map(normalizeConcept);
+    if(variants.includes(n))exact.push(index);
+    else if(n==='glass' && variants.includes('broken glass') || n==='broken glass' && variants.includes('glass'))related.push(index);
+    else if(n==='thread' && variants.some(v=>['sewing thread','piece of thread'].includes(v)))related.push(index);
+  });
+  const candidates = exact.length ? exact : related;
+  if(candidates.length===1)return {index:candidates[0], confidence:1};
+  if(candidates.length>1)return {index:-1,confidence:1,clarify:true};
+  return null;
+}
+
 function validatePackage(game) {
   if (!game || !Array.isArray(game.rounds) || !game.suddenDeath || !Array.isArray(game.fastMoney)) return false;
   if (game.rounds.length !== 4 || game.fastMoney.length !== 5) return false;
@@ -128,6 +146,9 @@ function descending(answers) { return answers.every((answer, i) => i === 0 || an
 
 async function judgeAnswer(guess, answers, revealed = [], { timeoutMs = 15000 } = {}) {
   const local = matchAnswer(guess, answers, revealed);
+  // Unambiguous material/wording equivalents are accepted before model review.
+  const equivalent = generousMatch(guess, answers, revealed);
+  if (equivalent) return equivalent;
   // Exact normalized matches are deterministic. Do not let a model overrule
   // harmless articles or singular/plural differences such as button/buttons.
   if (local.index >= 0 && local.confidence === 1) return local;
@@ -143,7 +164,7 @@ async function judgeAnswer(guess, answers, revealed = [], { timeoutMs = 15000 } 
 
 JUDGING RULES
 - Board answers are compact display labels. Their aliases preserve the full accepted category; judge against both, even when an alias is not a literal synonym of the label.
-- Accept synonyms, paraphrases, singular/plural forms, ordinary regional wording, and a specific example that clearly belongs inside a broader board category.
+- Give contestants the benefit of the doubt: accept synonyms, paraphrases, singular/plural forms, regional wording, and a specific example that clearly belongs inside a broader board category. Accept omitted descriptive words when the core concept uniquely matches (e.g. glass for broken glass), and everyday equivalents such as string for thread. Do not require a literal match. Clarify only when genuinely ambiguous.
 - Accept speech-to-text mistakes only when the intended answer is unambiguous from a very close phonetic transcription.
 - If the guess is a meaningful umbrella category that could reasonably refer to two or more unrevealed board answers, do not reject it. Set clarify true so the host can ask the contestant to be more specific. For example, "another animal" needs clarification when DOG and ANOTHER CAT are both unrevealed.
 - Reject answers that are merely associated with a board answer, share only one vague word, are too vague to narrow meaningfully, or require a strained explanation.
@@ -201,7 +222,7 @@ ALIASES
 
 Before returning JSON, silently verify exact answer counts, descending positive integer points, 100-point totals, unique concepts, and non-overlapping aliases.`;
 
-async function generateGamePackage({ avoidQuestions = [] } = {}) {
+async function generateGamePackage({ avoidQuestions = [], canadian = false } = {}) {
   if (!process.env.OPENAI_API_KEY) throw new Error('Survey generation requires OPENAI_API_KEY');
   const schema = {
     type: 'object', additionalProperties: false,
@@ -218,7 +239,7 @@ async function generateGamePackage({ avoidQuestions = [] } = {}) {
         method: 'POST', signal: AbortSignal.timeout(120000), headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: process.env.OPENAI_MODEL || 'gpt-5-mini',
-          instructions: GENERATOR_INSTRUCTIONS,
+          instructions: GENERATOR_INSTRUCTIONS + (canadian ? "\nCANADIAN EDITION: Every question (all rounds, sudden death and Fast Money) must be distinctly Canadian, about Canadian everyday life, regional culture, foods, sports, seasons, geography, traditions or expressions. Avoid factual trivia and stereotypes; use open-ended survey-style questions and synthetic plausible counts." : ""),
           input: `Create one new complete game package. Variety seed: ${crypto.randomUUID()}. This is validation attempt ${attempt} of 3. Use the exact requested answer counts, strictly descending integer scores, and make every survey total exactly 100. Choose fresh situations and topics. Do not reuse or paraphrase ANY of these previous/reserved questions:\n${avoidQuestions.join('\n')}`,
           text: { format: { type: 'json_schema', name: 'family_feud_game', strict: true, schema } }
         })
@@ -264,3 +285,4 @@ function boardSchema(minItems = 4, maxItems = 7) {
 function newCode() { return crypto.randomBytes(3).toString('hex').toUpperCase(); }
 
 module.exports = { BUILTIN_GAME, GENERATOR_INSTRUCTIONS, generateGamePackage, judgeAnswer, matchAnswer, normalize, validatePackage, newCode };
+

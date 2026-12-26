@@ -4,13 +4,15 @@ const fs = require('node:fs/promises');
 const express = require('express');
 const { Server } = require('socket.io');
 const QRCode = require('qrcode');
-const { BUILTIN_GAME, judgeAnswer, matchAnswer, normalize, newCode } = require('./src/game');
+const { BUILTIN_GAME, generateGamePackage, judgeAnswer, matchAnswer, normalize, newCode } = require('./src/game');
 const { SurveyBank } = require('./src/survey-bank');
 const surveyBank = new SurveyBank();
+const { canadaSeeds } = require('./src/canada-surveys');
+const canadaBank = new SurveyBank({filename:'survey-bank-canada.json',target:8,seedGames:canadaSeeds,generate:opts=>generateGamePackage({...opts,canadian:true})});
 const { ERAS, chooseEra } = require('./src/eras');
 function refillSurveys(){
   if(!process.env.OPENAI_API_KEY)return;
-  try {void surveyBank.refill().catch(error=>console.error('Survey bank:',error.message));}
+  try {for(const bank of [surveyBank,canadaBank])void bank.refill().catch(error=>console.error('Survey bank:',error.message));}
   catch(error){console.error('Survey bank:',error.message);}
 }
 
@@ -42,7 +44,7 @@ app.get('/api/room/:code/announcement', async (req, res) => {
   if (!room?.families?.length || !process.env.OPENAI_API_KEY) return res.status(204).end();
   try {
     const family = Number(req.query.family), part = req.query.part;
-    if (part !== 'host' && !(part === 'start' && room.era === 'combs' && family === 0) && (![0, 1].includes(family) || !['name', 'members'].includes(part))) return res.status(400).end();
+    if (part !== 'host' && !(part === 'start' && ['combs','canada'].includes(room.era) && family === 0) && (![0, 1].includes(family) || !['name', 'members'].includes(part))) return res.status(400).end();
     room.announcementAudio ||= new Map();
     const key = `${family}-${part}`;
     if (!room.announcementAudio.has(key)) room.announcementAudio.set(key, createAnnouncement(room, family, part));
@@ -368,7 +370,7 @@ async function resolveAnswer(room, contestant, given, timedOut = false) {
 
 io.on('connection', socket => {
   socket.on('createTestRoom', async ({ part, name, photo, kissConsent = false, era = 'dawson' } = {}, reply) => {
-    if (!['dawson','harvey','combs','random'].includes(era)) return reply?.({ ok: false, error: 'Choose an available era.' });
+    if (!['dawson','harvey','combs','canada','random'].includes(era)) return reply?.({ ok: false, error: 'Choose an available era.' });
     if (!['intro', 'fast'].includes(part)) return reply?.({ ok: false, error: 'Choose an introduction or Fast Money test.' });
     if (photo && (typeof photo !== 'string' || photo.length > 1_500_000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))) return reply?.({ ok: false, error: 'Please use a smaller JPG, PNG, or WebP photo.' });
     if (kissConsent && !photo) return reply?.({ ok: false, error: 'Upload your own photo to test the optional souvenir.' });
@@ -376,7 +378,7 @@ io.on('connection', socket => {
     if (existing) return reply?.({ ok: false, error: 'Exit your current game before starting a test.' });
     const room = makeRoom('remote', era === 'random' ? chooseEra() : era);
     room.testPart = part; room.adminId = socket.id; room.phase = 'generating';
-    room.game = structuredClone(BUILTIN_GAME); // Repeatable, isolated fixtures; no survey-generation charge.
+    room.game = structuredClone(room.era==='canada'?canadaSeeds[0]:BUILTIN_GAME); // Repeatable, isolated fixtures; no survey-generation charge.
     room.players = [String(name || '').trim().slice(0, 24) || 'Alex', 'Sam', 'Taylor', 'Jordan'].map((name, i) => ({
       id: i === 0 ? socket.id : `sample-${room.code}-${i}`, name, photo: i === 0 && photo ? photo : samplePhoto(i),
       familyName: i < 2 ? 'Sunshine' : 'Moonlight', connected: true, sample: i !== 0,
@@ -460,10 +462,11 @@ io.on('connection', socket => {
     if (!room || socket.id !== room.adminId || room.phase !== 'lobby') return reply?.({ ok: false, error: 'Only the first player can start.' });
     if (room.players.length < 2) return reply?.({ ok: false, error: 'At least two players are needed.' });
     room.phase = 'generating';
-    try { room.game = surveyBank.take(); }
+    const selectedEra = chooseEra();
+    try { room.game = (selectedEra==='canada'?canadaBank:surveyBank).take(); }
     catch(error){room.phase='lobby';refillSurveys();emit(room);return reply?.({ok:false,error:error.message});}
     // Pick the era only after a valid start and successful survey reservation.
-    room.era = chooseEra();
+    room.era = selectedEra;
     room.endCredits = fallbackEndCredits(room.era);
     reply?.({ ok: true });refillSurveys();
     // The optional souvenir can finish during the intro; it must not hold up play.
@@ -1004,6 +1007,7 @@ function disposeRoom(room) {
 
 async function createAnnouncement(room, index, part) {
   if(part==='start' && room.era==='combs')return createHostSpeech("Let's start!",room.era);
+  if(part==='start' && room.era==='canada')return createHostSpeech('And now the star of our show',room.era);
   const family = room.families[index];
   const combsFamily=room.era==='combs'&&part!=='host';
   const combsMembers=family?.playerIds.map(id=>player(room,id).name.trim().split(/\s+/)[0]).join(', ') || '';

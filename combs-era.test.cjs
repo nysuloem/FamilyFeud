@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {ERAS,chooseEra}=require('./src/eras');
 const source=p=>fs.readFileSync(p,'utf8');
-test('three equally eligible eras and Combs test selector',()=>{assert.deepEqual([0,1,2].map(i=>chooseEra(n=>{assert.equal(n,3);return i})),['dawson','harvey','combs']);assert.equal(ERAS.combs.fastMoneyJackpot,10000);assert.match(source('public/app.js'),/value="combs">Ray Combs/);});
+test('four equally eligible eras and Combs test selector',()=>{assert.deepEqual([0,1,2,3].map(i=>chooseEra(n=>{assert.equal(n,4);return i})),['dawson','harvey','combs','canada']);assert.equal(ERAS.combs.fastMoneyJackpot,10000);assert.match(source('public/app.js'),/value="combs">Ray Combs/);});
 const state={era:'combs',round:0,phase:'fast_play',families:[{name:'A',playerIds:['a']},{name:'B',playerIds:['b']}],players:[{id:'a',name:'Ada',photo:'a.jpg'},{id:'b',name:'Ben',photo:'b.jpg'}],faceoff:{players:['a','b'],buzzedBy:null},scores:[0,0],bank:0,fastIndex:0,fastPlayers:['a','b'],fastAnswers:[['Guess'],['Second']],fastScores:[[10],[20]],fastTopAnswers:['SECRET TOP ANSWER'],fastRevealIndex:0};
 const ctx=vm.createContext({window:{},state,escapeHtml:String,contestantPortrait:p=>p.name,serverTime:()=>Date.now(),closingCard:()=>null});
 for(const file of ['public/combs.js','public/dawson.js','public/harvey.js'])vm.runInContext(source(file),ctx);
@@ -24,10 +24,10 @@ test('no round, sudden death, face-off or multiplier title overlays on the three
     }
   }
 });
-test('Combs board adapts to the number of answers and leaves hidden rows blank',()=>{
+test('Combs board always has twelve slots, unused slots unnumbered',()=>{
   for(const count of [1,4,5,6,7,8]){
     const board=ctx.combsBoard({answers:Array.from({length:count},()=>({text:null,points:null}))});
-    assert.match(board,new RegExp('--columns:'+(count>6?2:1)+';--rows:'+(count>6?4:count)));
+    assert.match(board,/--columns:2;--rows:6/);assert.equal((board.match(/data-board-slot=/g)||[]).length,12);assert.equal((board.match(/covered unused/g)||[]).length,12-count);
     assert.equal((board.match(/class="combs-slot-number"/g)||[]).length,count);
   }
 });
