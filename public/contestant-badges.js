@@ -1,5 +1,6 @@
 function contestantNameBadge(name, era) {
   const safe = escapeHtml(name);
+  if (era === 'combs') return `<svg class="contestant-name-badge badge-combs" viewBox="0 0 200 108" role="img" aria-label="${safe}"><title>${safe}</title><ellipse cx="100" cy="54" rx="96" ry="50"/><text x="100" y="56" text-anchor="middle" dominant-baseline="middle">${safe}</text></svg>`;
   return `<svg class="contestant-name-badge badge-${era === 'harvey' ? 'harvey' : 'dawson'}" viewBox="0 0 200 80" role="img" aria-label="${safe}"><title>${safe}</title><ellipse cx="100" cy="40" rx="97" ry="37"/><text x="100" y="42" text-anchor="middle" dominant-baseline="middle">${safe}</text></svg>`;
 }
 
@@ -24,3 +25,4 @@ function refreshContestantBadges() {
   document.fonts?.ready.then(fitContestantBadges);
 }
 window.addEventListener?.('resize', fitContestantBadges);
+

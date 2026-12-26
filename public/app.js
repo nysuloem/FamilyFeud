@@ -519,7 +519,7 @@ function passFastQuestion() {
   });
 }
 function scoreCard(i,right=false){const f=state.families[i];return `<div class="family-score ${right?'right':''}"><div>${f?`${escapeHtml(f.name)}<br><small>FAMILY</small>`:'FAMILY'}</div><div class="score-number">${state.scores[i]||0}</div></div>`}
-function playerCard(p){return `<div class="player-card">${contestantPortrait(p, isHarvey()?'harvey':'dawson')}${p.connected?'':'<small>Reconnecting…</small>'}</div>`}
+function playerCard(p){return `<div class="player-card">${contestantPortrait(p, isHarvey()?'harvey':isCombs()?'combs':'dawson')}${p.connected?'':'<small>Reconnecting…</small>'}</div>`}
 function familyPanel(f){return `<article class="family-panel"><h2>${escapeHtml(f.name)} FAMILY</h2><div class="family-list">${f.playerIds.map(id=>playerCard(state.players.find(p=>p.id===id))).join('')}</div></article>`}
 function familyIndex(){return state.families.findIndex(f=>f.playerIds.includes(myPlayerId))}
 function names(f){return f.playerIds.map(id=>state.players.find(p=>p.id===id)?.name).filter(Boolean).join(', ')}
