@@ -40,3 +40,11 @@ test('Dawson host clip follows both family announcements and precedes souvenir',
  const souvenir=app.indexOf('state.kissStatus',video);
  assert(start>=0&&family>start&&video>family&&souvenir>video);
 });
+
+test('Dawson reveal uses the uploaded wooden frame with a fitted window',()=>{
+ const css=source('public/dawson.css');
+ assert.match(css,/url\('\/assets\/dawson-classic-frame.webp'\)/);
+ assert.match(css,/aspect-ratio:976\/737/);
+ assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\):not\(\.dawson-opening-title\) .family-reveal-window/);
+ assert.ok(fs.statSync('public/assets/dawson-classic-frame.webp').size>0);
+});
