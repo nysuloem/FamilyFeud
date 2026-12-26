@@ -49,14 +49,14 @@ function harveyFamily(index){
   return `<section class="harvey-family harvey-family-${index}"><div class="harvey-players">${f.playerIds.map(id=>{const p=state.players.find(p=>p.id===id);return `<article class="${id===state.turnPlayerId?'active':''}">${contestantPortrait(p, 'harvey')}</article>`}).join('')}</div><div class="harvey-family-podium"><strong>${escapeHtml(f.name)}</strong><b>${state.scores[index]}</b></div></section>`;
 }
 function harveyStage(round){
-  return `<section class="harvey-stage" aria-label="Steve Harvey era Family Feud stage"><div class="harvey-round">${state.round===4?'SUDDEN DEATH':`ROUND ${state.round+1}`}</div><div class="harvey-board-wrap"><div class="harvey-bank" aria-label="Round bank">${state.bank}</div>${harveyBoard(round)}<div class="harvey-multiplier">${state.round===2?'DOUBLE POINTS':state.round>=3?'TRIPLE POINTS':'FAMILY FEUD'}</div></div>${harveyFamily(0)}${harveyFamily(1)}</section>`;
+  return `<section class="harvey-stage" aria-label="Steve Harvey era Family Feud stage"><div class="harvey-board-wrap"><div class="harvey-bank" aria-label="Round bank">${state.bank}</div>${harveyBoard(round)}<div class="harvey-multiplier">FAMILY FEUD</div></div>${harveyFamily(0)}${harveyFamily(1)}</section>`;
 }
 function harveyPodiumLights(){
   const winner=state.faceoff.buzzedBy?state.families.findIndex(f=>f.playerIds.includes(state.faceoff.buzzedBy)):-1;
   return [0,1].map(side=>`<div class="harvey-podium-lights side-${side} ${side===winner?'lit':''}" data-podium-side="${side}" aria-label="${escapeHtml(state.families[side].name)} ${side===winner?'buzzed first':'buzzer waiting'}">${'<i></i>'.repeat(16)}</div>`).join('');
 }
 function harveyFaceoff(){
-  return `<section class="harvey-faceoff" aria-label="Steve Harvey faceoff podium"><div class="harvey-round">${state.round===4?'SUDDEN DEATH':`ROUND ${state.round+1}`} · FACE-OFF</div>${state.faceoff.players.map((id,side)=>{const p=state.players.find(p=>p.id===id);return `<article class="harvey-faceoff-player side-${side} ${state.turnPlayerId===id?'active':''}">${contestantPortrait(p, 'harvey')}</article>`}).join('')}${harveyPodiumLights()}</section>`;
+  return `<section class="harvey-faceoff" aria-label="Steve Harvey faceoff podium">${state.faceoff.players.map((id,side)=>{const p=state.players.find(p=>p.id===id);return `<article class="harvey-faceoff-player side-${side} ${state.turnPlayerId===id?'active':''}">${contestantPortrait(p, 'harvey')}</article>`}).join('')}${harveyPodiumLights()}</section>`;
 }
 function harveyFastStage(){
   const card=closingCard();if(card)return card;
@@ -73,3 +73,4 @@ function harveyFastStage(){
   const clock=!!p&&['fast_play','host_wait'].includes(state.phase);
   return `<section class="harvey-fast-shell" aria-label="Steve Harvey era Fast Money"><h1>FAST MONEY</h1><div class="harvey-fast-columns"><div>${rows(0)}</div><div>${both?rows(1):p?`<div class="harvey-fast-portrait">${contestantPortrait(p, 'harvey')}</div>`:'<div class="harvey-fast-welcome">Who will play<br>FAST MONEY?</div>'}</div></div><div class="harvey-fast-total">TOTAL <b>${total}</b></div>${clock?`<div class="harvey-fast-clock" data-harvey-fast-clock>${remaining}</div>`:''}${['fast_early_win','fast_results'].includes(state.phase)?`<div class="harvey-payout">${total>=200?'$20,000':'$'+Number(state.fastPrize||0).toLocaleString()} WON!</div>`:''}</section>`;
 }
+
