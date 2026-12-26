@@ -2,10 +2,19 @@ function isHarvey(){return state?.era === 'harvey';}
 function harveyLogo(){return `<section class="harvey-opening-logo" aria-label="Family Feud"><span>FAMILY<br>FEUD</span></section>`;}
 function harveyOpeningLogo(){return `<div class="harvey-intro-hero">${harveyLogo()}</div>`;}
 function harveyHostCard(){return `<div class="harvey-intro-hero harvey-host-card"><img class="harvey-intro-steve harvey-host-reveal" src="/assets/steve-harvey-cutout.png" alt="Steve Harvey">${harveyLogo()}</div>`;}
+function prepareHarveyHostVideo(){
+  const video=document.createElement('video');
+  video.src='/assets/harvey-host-intro.mp4?v=20261226';
+  video.preload='auto';
+  video.playsInline=true;
+  video.setAttribute('aria-label','Steve Harvey host entrance');
+  return video;
+}
 async function runHarveyIntroduction(){
   const content=document.querySelector('#introContent');
   if(content)content.innerHTML=harveyOpeningLogo();
   const announcementsPromise=preloadFamilyAnnouncements(['name']);
+  const video=prepareHarveyHostVideo();
   await playHarveyOpeningIntoMusic(content);
   const announcements=await announcementsPromise;
   try{
@@ -18,9 +27,18 @@ async function runHarveyIntroduction(){
       await new Promise(resolve=>setTimeout(resolve,450));
     }
     if(state.phase!=='intro')return;
-    if(content)content.innerHTML=harveyHostCard();
-    await Promise.all([playAudioFile('/assets/harvey-return.mp3'),stopIntroBackgroundMusic(450)]);
-    await new Promise(resolve=>setTimeout(resolve,900));
+    if(content)content.innerHTML='<section class="harvey-opening-video"></section>';
+    content?.querySelector('.harvey-opening-video')?.append(video);
+    try {
+      await playAudioElement(video,undefined,()=>stopIntroBackgroundMusic(0));
+    } catch {
+      await stopIntroBackgroundMusic(0);
+      if(state.phase!=='intro')return;
+      if(content)content.innerHTML=harveyHostCard();
+      await playAudioFile('/assets/harvey-return.mp3');
+    }
+    if(state.phase!=='intro')return;
+    await new Promise(resolve=>setTimeout(resolve,300));
   }finally{
     await stopIntroBackgroundMusic(0);
   }
