@@ -4,7 +4,7 @@ function harveyOpeningLogo(){return `<div class="harvey-intro-hero">${harveyLogo
 function harveyHostCard(){return `<div class="harvey-intro-hero harvey-host-card"><img class="harvey-intro-steve harvey-host-reveal" src="/assets/steve-harvey-cutout.png" alt="Steve Harvey">${harveyLogo()}</div>`;}
 function prepareHarveyHostVideo(){
   const video=document.createElement('video');
-  video.src='/assets/harvey-host-intro.mp4?v=20261226';
+  video.src='/assets/harvey-host-intro-trim.mp4';
   video.preload='auto';
   video.playsInline=true;
   video.setAttribute('aria-label','Steve Harvey host entrance');
