@@ -4,10 +4,10 @@
 .canada-faceoff,.canada-stage,.canada-fast-board,.canada-fast-play{position:relative;container-type:inline-size;width:min(100%,1300px);margin:auto;overflow:hidden;isolation:isolate;aspect-ratio:var(--scene-ratio);font-family:'Oswald','DM Sans',sans-serif;color:white}
 .canada-faceoff{--scene-ratio:1326 / 768;background:url('/assets/canada-faceoff.webp') center/100% 100% no-repeat}
 .canada-faceoff-player{position:absolute;top:17%;height:55%;width:24%}.canada-faceoff-player.side-0{left:1%}.canada-faceoff-player.side-1{right:1%}.canada-faceoff-player .contestant-portrait{height:100%;width:100%;overflow:hidden;border:2px solid #efd5aa;border-radius:6px}.canada-faceoff-player img{height:100%;width:100%;object-fit:cover}
-.canada-podium{position:absolute;pointer-events:none;top:80.9%;height:19.1%;width:19%;border-radius:22% 22% 0 0;border:.55cqw solid transparent}.canada-podium.side-0{left:26.3%}.canada-podium.side-1{left:55.1%}
-.canada-podium.lit{border-color:#fff;box-shadow:0 0 1.2cqw white,inset 0 0 .8cqw white}
-.canada-podium.lit i{position:absolute;inset:52% 20% 0;background:radial-gradient(circle,#fff 0 .41cqw,transparent .51cqw) 0 0/1.5cqw 1.5cqw;filter:drop-shadow(0 0 .45cqw white)}
-.canada-podium.lit b{position:absolute;top:-5.5cqw;left:-1.7cqw;right:-1.7cqw;height:1.35cqw;background:#fff;box-shadow:0 0 1cqw #fff}
+.canada-podium{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;overflow:hidden}
+.canada-podium-strip{fill:#fff;filter:drop-shadow(0 0 3px #fff)}
+.canada-podium-rim{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:round;filter:drop-shadow(0 0 3px #fff)}
+.canada-podium-dots{fill:#fff;filter:drop-shadow(0 0 2px #fff)}
 .canada-fast-board{--scene-ratio:1758 / 991;background:url('/assets/canada-fast-board.webp') center/100% 100% no-repeat}
 .canada-fast-row{position:absolute;top:calc(17.45% + var(--row)*11.2%);width:38%;height:8.6%;display:grid;grid-template-columns:84% 14%;gap:2%;color:white;font-weight:700;font-size:3.85cqw;line-height:1;align-items:stretch;isolation:isolate}
 .canada-fast-row.col-0{left:11.1%}.canada-fast-row.col-1{left:50.8%}

@@ -11,9 +11,9 @@ function canadaFamilyIntro(family){
 async function runCanadaIntroduction(){
   const content=document.querySelector('#introContent');
   const opening=document.createElement('video');
-  opening.src='/assets/canada-opening.mp4';opening.preload='auto';opening.playsInline=true;
+  opening.src='/assets/canada-opening-v2.mp4';opening.preload='auto';opening.playsInline=true;
   const video=document.createElement('video');
-  video.src='/assets/canada-opening-host.mp4';video.preload='auto';video.playsInline=true;
+  video.src='/assets/canada-opening-host-v2.mp4';video.preload='auto';video.playsInline=true;
   const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
   try{
     if(content)content.innerHTML='<section class="canada-intro-video canada-opening-video"></section>';
@@ -37,11 +37,20 @@ async function runCanadaIntroduction(){
     catch{await stopIntroBackgroundMusic(0);if(content)content.innerHTML='<section class="canada-intro-video"><img src="/assets/canada-faceoff.webp" alt="Gerry Dee"></section>';await speakAsync('Gerry Dee!');}
   }finally{await stopIntroBackgroundMusic(0);}
 }
+// Each lamp is registered in the original 1326 × 768 photo coordinates.
+function canadaPodiumLight(side,lit){
+  const label=lit?'Buzzed first':'Waiting';
+  const geometry=side===0
+    ? {strip:'344,550 613,549 613,564 344,565',rim:'M376 775 V688 Q376 661 405 661 L553 660 Q582 660 582 688 V775',x:422,y:708.5}
+    : {strip:'724,547 993,546 993,560 724,561',rim:'M758 775 V683 Q758 658 787 658 L937 657 Q965 657 965 683 V775',x:805,y:705.5};
+  const dots=lit?Array.from({length:28},(_,i)=>'<circle cx="'+(geometry.x+(i%7)*18.85)+'" cy="'+(geometry.y+Math.floor(i/7)*19.05)+'" r="6.5"/>').join(''):'';
+  return '<svg class="canada-podium side-'+side+(lit?' lit':'')+'" viewBox="0 0 1326 768" preserveAspectRatio="none" role="img" aria-label="'+label+'">'+(lit?'<polygon class="canada-podium-strip" points="'+geometry.strip+'"/><path class="canada-podium-rim" d="'+geometry.rim+'"/><g class="canada-podium-dots">'+dots+'</g>':'')+'</svg>';
+}
 function canadaFaceoff(){
   const winner=state.faceoff.players.indexOf(state.faceoff.buzzedBy);
   return '<section class="canada-faceoff" aria-label="Canadian face-off">'+state.faceoff.players.map((id,i)=>{
     const p=state.players.find(p=>p.id===id);
-    return '<article class="canada-faceoff-player side-'+i+'">'+contestantPortrait(p,'harvey')+'</article><div class="canada-podium side-'+i+(winner===i?' lit':'')+'" aria-label="'+(winner===i?'Buzzed first':'Waiting')+'"><i></i><b></b></div>';
+    return '<article class="canada-faceoff-player side-'+i+'">'+contestantPortrait(p,'harvey')+'</article>'+canadaPodiumLight(i,winner===i);
   }).join('')+'</section>';
 }
 function canadaStage(round){
