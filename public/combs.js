@@ -36,7 +36,7 @@ async function runCombsIntroduction(){
   const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
   const startPromise=preloadCombsStart();
   const video=document.createElement('video');
-  video.src='/assets/combs-host-intro.mp4?v=20261226finish';
+  video.src='/assets/combs-host-intro.mp4?v=20261226trim';
   video.preload='auto';
   video.playsInline=true;
   video.setAttribute('aria-label','Ray Combs host entrance');
