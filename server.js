@@ -42,7 +42,7 @@ app.get('/api/room/:code/announcement', async (req, res) => {
   if (!room?.families?.length || !process.env.OPENAI_API_KEY) return res.status(204).end();
   try {
     const family = Number(req.query.family), part = req.query.part;
-    if (part !== 'host' && (![0, 1].includes(family) || !['name', 'members'].includes(part))) return res.status(400).end();
+    if (part !== 'host' && !(part === 'start' && room.era === 'combs' && family === 0) && (![0, 1].includes(family) || !['name', 'members'].includes(part))) return res.status(400).end();
     room.announcementAudio ||= new Map();
     const key = `${family}-${part}`;
     if (!room.announcementAudio.has(key)) room.announcementAudio.set(key, createAnnouncement(room, family, part));
@@ -1003,9 +1003,13 @@ function disposeRoom(room) {
 }
 
 async function createAnnouncement(room, index, part) {
+  if(part==='start' && room.era==='combs')return createHostSpeech("Let's start!",room.era);
   const family = room.families[index];
+  const combsFamily=room.era==='combs'&&part!=='host';
+  const memberNames=family?.playerIds.map(id=>player(room,id).name) || [];
+  const combsMembers=memberNames.length>1?memberNames.slice(0,-1).join(', ')+' and '+memberNames.at(-1):memberNames[0];
   const harveyFamily=room.era==='harvey'&&part==='name';
-  const lines = part === 'host' ? `And here's your host, ${ERAS[room.era || 'dawson'].name}!` : harveyFamily ? `${index ? 'And the' : 'And here are your families! The'} ${family.name} family!` : part === 'name' ? `${index ? 'And now, introducing' : 'Introducing'} the ${family.name} family!` : `${family.playerIds.map(id => player(room, id).name).join(', ')}!`;
+  const lines = part === 'host' ? `And here's your host, ${ERAS[room.era || 'dawson'].name}!` : combsFamily ? (part==='name' ? `${index?'And their opponents, the':'Here to play, the'} ${family.name} family!` : `With ${combsMembers}!`) : harveyFamily ? `${index ? 'And the' : 'And here are your families! The'} ${family.name} family!` : part === 'name' ? `${index ? 'And now, introducing' : 'Introducing'} the ${family.name} family!` : `${family.playerIds.map(id => player(room, id).name).join(', ')}!`;
   const response = await fetch('https://api.openai.com/v1/audio/speech', {
     method: 'POST', signal: AbortSignal.timeout(15000),
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
@@ -1044,3 +1048,4 @@ if (require.main === module) {
   server.listen(port, () => console.log(`Family Feud running on http://localhost:${port}`));
 }
 module.exports = { server, io, rooms, makeRoom, beginRound, publicRoom, finishHostedCue, openAnswer, answerClockExpired, resolveAnswer, awardRound, beginFastMoney, startFastPlayer, finishFastPlayer, disposeRoom, fallbackEndCredits, prepareEndCredits };
+

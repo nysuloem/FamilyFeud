@@ -254,7 +254,7 @@ async function playDawsonOpeningIntoMusic(){
 
 async function playFamilyAnnouncement(index, part, preloaded){
   const family = state.families[index];
-  const fallback = part === 'name' ? (isHarvey() ? `${index ? 'And the' : 'And here are your families! The'} ${family.name} family!` : `${index ? 'And now, introducing' : 'Introducing'} the ${family.name} family!`) : `${names(family)}!`;
+  const fallback = isCombs() ? (part === 'name' ? `${index ? 'And their opponents, the' : 'Here to play, the'} ${family.name} family!` : `With ${family.playerIds.map(id=>state.players.find(p=>p.id===id)?.name).filter(Boolean).join(', ').replace(/, ([^,]+)$/, ', and $1')}!`) : part === 'name' ? (isHarvey() ? `${index ? 'And the' : 'And here are your families! The'} ${family.name} family!` : `${index ? 'And now, introducing' : 'Introducing'} the ${family.name} family!`) : `${names(family)}!`;
   const key=`${index}:${part}`;
   if(preloaded&&Object.hasOwn(preloaded,key))return preloaded[key]?playAudioBlob(preloaded[key]):speakAsync(fallback);
   try{const response=await fetch(`/api/room/${state.code}/announcement?family=${index}&part=${part}`);if(!response.ok||response.status===204)throw new Error('No API voice');await playAudioBlob(await response.blob())}

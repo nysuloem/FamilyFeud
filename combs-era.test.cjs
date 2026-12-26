@@ -31,25 +31,32 @@ test('Combs board adapts to the number of answers and leaves hidden rows blank',
     assert.equal((board.match(/class="combs-slot-number"/g)||[]).length,count);
   }
 });
-test('intro uses only supplied photograph and waits for supplied recording',async()=>{
-  const log=[],content={innerHTML:''};
-  const x=vm.createContext({document:{querySelector:()=>content},state:{phase:'intro',families:[],players:[]},preloadFamilyAnnouncements:async()=>({}),playAudioFile:async path=>{log.push(path);assert.match(content.innerHTML,/combs-intro-photo.webp/);assert.doesNotMatch(content.innerHTML,/<h1|RAY COMBS/)},speakAsync:()=>assert.fail('unexpected fallback'),setTimeout:fn=>fn()});
-  vm.runInContext(source('public/combs.js'),x);
-  await x.runCombsIntroduction();
-  assert.deepEqual(log,['/assets/combs-intro.mp3']);
-});
-test('Combs families follow the shared sliding reveal before the host recording',async()=>{
+function introHarness({failVideo=false,endEarly=false}={}){
   const calls=[],families=[{name:'Brown',playerIds:['a']},{name:'Green',playerIds:['b']}];
-  const content={innerHTML:'',querySelector:()=>({classList:{add:n=>calls.push('door '+n)}})};
-  const x=vm.createContext({window:{},document:{querySelector:()=>content},state:{phase:'intro',families,players:[{id:'a',name:'Ada'},{id:'b',name:'Ben'}]},escapeHtml:String,contestantPortrait:p=>p.name,preloadFamilyAnnouncements:async()=>({}),playFamilyAnnouncement:async(i,part)=>{calls.push(i+':'+part);assert.match(content.innerHTML,/combs-family-introduction/);assert.match(content.innerHTML,/family-name-door/);assert.doesNotMatch(content.innerHTML,/combs-intro-photo/);},refreshContestantBadges(){},setTimeout:fn=>fn(),playAudioFile:async path=>{calls.push(path);assert.match(content.innerHTML,/combs-intro-photo.webp/);},speakAsync:()=>assert.fail('unexpected fallback')});
+  const video={};
+  const content={innerHTML:'',querySelector(selector){return selector==='.combs-opening'?{append(v){assert.equal(v,video);calls.push('video mounted')}}:{classList:{add:n=>calls.push('door '+n)}}}};
+  const x=vm.createContext({window:{},document:{querySelector:()=>content,createElement:()=>Object.assign(video,{setAttribute(){}})},state:{phase:'intro',families,players:[{id:'a',name:'Ada'},{id:'b',name:'Ben'}]},escapeHtml:String,contestantPortrait:p=>p.name,preloadFamilyAnnouncements:async()=>({}),fetch:async()=>({ok:true,status:200,blob:async()=> 'start blob'}),playFamilyAnnouncement:async(i,part)=>{calls.push(i+':'+part);assert.match(content.innerHTML,/combs-family-introduction/);assert.match(content.innerHTML,/family-name-door/);if(endEarly)x.state.phase='game'},refreshContestantBadges(){},setTimeout:fn=>fn(),startIntroBackgroundMusic:p=>calls.push(p),stopIntroBackgroundMusic:async()=>calls.push('bed stopped'),playAudioBlob:async b=>calls.push(b),playAudioElement:async v=>{calls.push(v.src);if(failVideo)throw Error('video unavailable')},playAudioFile:async path=>{calls.push(path);assert.match(content.innerHTML,/combs-intro-photo.webp/)},speakAsync:async line=>calls.push(line)});
   vm.runInContext(source('public/dawson.js'),x);
   vm.runInContext(source('public/combs.js'),x);
-  // No layout engine in the VM; exercise the shared production markup and sequence.
   vm.runInContext('fitFamilyName=()=>{}',x);
+  return {x,calls,families};
+}
+test('Combs families reveal over music, then start cue precedes video',async()=>{
+  const {x,calls,families}=introHarness();
   await x.runCombsIntroduction();
-  assert.deepEqual(calls,['0:name','door open','0:members','1:name','door open','1:members','/assets/combs-intro.mp3']);
+  assert.deepEqual(calls,['/assets/combs-family-bed.mp3','0:name','door open','0:members','1:name','door open','1:members','bed stopped','start blob','video mounted','/assets/combs-host-intro.mp4']);
   assert.match(x.dawsonFamilyIntroduction(families[0]),/class="family-introduction"/);
   assert.doesNotMatch(x.dawsonFamilyIntroduction(families[0]),/combs-family-introduction/);
+});
+test('Combs video failure falls back to photo and supplied host audio',async()=>{
+  const {x,calls}=introHarness({failVideo:true});
+  await x.runCombsIntroduction();
+  assert.deepEqual(calls.slice(-2),['/assets/combs-host-intro.mp4','/assets/combs-intro.mp3']);
+});
+test('leaving intro early stops the family bed without playing video',async()=>{
+  const {x,calls}=introHarness({endEarly:true});
+  await x.runCombsIntroduction();
+  assert.deepEqual(calls,['/assets/combs-family-bed.mp3','0:name','bed stopped']);
 });
 test('TV frame uniformly scales 16:9 resolutions and retains clock clearance',()=>{
   const x=vm.createContext({window:{},document:{}});

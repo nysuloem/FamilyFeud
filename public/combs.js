@@ -33,27 +33,58 @@ function combsFamilyIntroduction(family){
 }
 async function runCombsIntroduction(){
   const content=document.querySelector('#introContent');
-  const announcementsPromise=preloadFamilyAnnouncements();
+  const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
+  const startPromise=preloadCombsStart();
+  const video=document.createElement('video');
+  video.src='/assets/combs-host-intro.mp4';
+  video.preload='auto';
+  video.playsInline=true;
+  video.setAttribute('aria-label','Ray Combs host entrance');
   if(content&&state.families.length)content.innerHTML=combsFamilyIntroduction(state.families[0]);
   const announcements=await announcementsPromise;
-  for(let i=0;i<state.families.length;i++){
-    if(state.phase!=='intro')return;
-    if(content)content.innerHTML=combsFamilyIntroduction(state.families[i]);
-    refreshContestantBadges();
-    fitFamilyName();
-    document.fonts?.ready.then(fitFamilyName);
-    await playFamilyAnnouncement(i,'name',announcements);
-    if(state.phase!=='intro')return;
-    content?.querySelector('.family-reveal-window')?.classList.add('open');
-    await new Promise(resolve=>setTimeout(resolve,1050));
-    if(state.phase!=='intro')return;
-    await playFamilyAnnouncement(i,'members',announcements);
-    await new Promise(resolve=>setTimeout(resolve,250));
+  if(state.phase!=='intro')return;
+  startIntroBackgroundMusic('/assets/combs-family-bed.mp3');
+  try {
+    for(let i=0;i<state.families.length;i++){
+      if(state.phase!=='intro')return;
+      if(content)content.innerHTML=combsFamilyIntroduction(state.families[i]);
+      refreshContestantBadges();
+      fitFamilyName();
+      document.fonts?.ready.then(fitFamilyName);
+      await playFamilyAnnouncement(i,'name',announcements);
+      if(state.phase!=='intro')return;
+      content?.querySelector('.family-reveal-window')?.classList.add('open');
+      await new Promise(resolve=>setTimeout(resolve,1050));
+      if(state.phase!=='intro')return;
+      await playFamilyAnnouncement(i,'members',announcements);
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+  } finally {
+    await stopIntroBackgroundMusic(350);
   }
   if(state.phase!=='intro')return;
-  if(content)content.innerHTML=combsOpening();
-  try { await playAudioFile('/assets/combs-intro.mp3'); }
-  catch { await speakAsync("And here's your host, Ray Combs!"); }
+  const start=await startPromise;
   if(state.phase!=='intro')return;
-  await new Promise(resolve=>setTimeout(resolve,900));
+  try { if(start)await playAudioBlob(start);else await speakAsync("Let's start!"); }
+  catch { await speakAsync("Let's start!"); }
+  if(state.phase!=='intro')return;
+  if(content)content.innerHTML='<section class="combs-opening"></section>';
+  content?.querySelector('.combs-opening')?.append(video);
+  try {
+    await playAudioElement(video);
+  } catch {
+    if(state.phase!=='intro')return;
+    if(content)content.innerHTML=combsOpening();
+    try { await playAudioFile('/assets/combs-intro.mp3'); }
+    catch { await speakAsync("And here's your host, Ray Combs!"); }
+  }
+  if(state.phase!=='intro')return;
+  await new Promise(resolve=>setTimeout(resolve,300));
+}
+async function preloadCombsStart(){
+  try {
+    const response=await fetch(`/api/room/${state.code}/announcement?family=0&part=start`);
+    if(!response.ok||response.status===204)return null;
+    return await response.blob();
+  } catch { return null; }
 }
