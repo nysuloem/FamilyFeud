@@ -649,7 +649,7 @@ function beginRound(room, index) {
 function readFaceoffQuestion(room) {
   room.phase = 'faceoff'; room.faceoff.canBuzz = false;
   room.message = 'Listen and buzz as soon as you know your answer.';
-  runHostedCue(room, `We asked 100 people: ${boardFor(room).question}`, null, () => {
+  runHostedCue(room, `${room.era === 'canada' ? 'We surveyed 100 Canadians' : 'We asked 100 people'}: ${boardFor(room).question}`, null, () => {
     room.faceoff.canBuzz = true; room.inputLocked = false; emit(room);
   }, () => {
     room.faceoff.canBuzz = true; emit(room);

@@ -1,7 +1,4 @@
 .canada-era,.canada-era .game-shell,.canada-era .intro-overlay,.canada-era .faceoff-phone{background:#10162c}
-.canada-opening-title,.canada-intro-family{background:radial-gradient(ellipse at 50% 0%,#a81d30,#190d2b 85%);border:5px solid #e6bd6d;color:#fff;text-align:center;width:min(92%,1300px);padding:3%;border-radius:20px}
-.canada-opening-title span{font-size:clamp(72px,15vw,200px)}.canada-opening-title h1,.canada-intro-family h1{font-size:clamp(26px,5vw,82px);margin:0 0 3%;letter-spacing:.04em}
-.canada-intro-family>div{display:flex;justify-content:center;gap:1%;height:min(48vh,500px)}.canada-intro-family .contestant-portrait{width:20%;height:100%;overflow:hidden;border:3px solid #cbae7c}.canada-intro-family img{height:100%;width:100%;object-fit:cover}
 .canada-intro-video{width:min(100%,1760px);aspect-ratio:16/9;background:#000;display:grid;place-items:center;overflow:hidden}.canada-intro-video video,.canada-intro-video img{width:100%;height:100%;object-fit:contain}
 .tv-display.canada-era .intro-content{container-type:size}.tv-display .canada-intro-video{width:min(100%,calc(100cqh * 16 / 9));max-height:100%}
 .canada-faceoff,.canada-stage,.canada-fast-board,.canada-fast-play{position:relative;container-type:inline-size;width:min(100%,1300px);margin:auto;overflow:hidden;isolation:isolate;aspect-ratio:var(--scene-ratio);font-family:'Oswald','DM Sans',sans-serif;color:white}
@@ -11,12 +8,6 @@
 .canada-podium.lit{border-color:#fff;box-shadow:0 0 1.2cqw white,inset 0 0 .8cqw white}
 .canada-podium.lit i{position:absolute;inset:52% 20% 0;background:radial-gradient(circle,#fff 0 .41cqw,transparent .51cqw) 0 0/1.5cqw 1.5cqw;filter:drop-shadow(0 0 .45cqw white)}
 .canada-podium.lit b{position:absolute;top:-5.5cqw;left:-1.7cqw;right:-1.7cqw;height:1.35cqw;background:#fff;box-shadow:0 0 1cqw #fff}
-.canada-stage{--scene-ratio:16 / 9;background:linear-gradient(155deg,#1d1736,#091951 65%,#6d1728);border:1cqw solid #b9884c;border-radius:1cqw;display:flex;flex-direction:column;align-items:center;gap:1.4cqw;padding:2cqw}
-.canada-bank{font-size:5cqw;font-weight:700;color:#fff;text-align:center;line-height:1.05;background:#0c1735;padding:.4cqw 4cqw;border-radius:.5cqw;border:.18cqw solid #bf995d}
-.canada-survey-grid{height:44%;width:84%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--rows),1fr);grid-auto-flow:column;gap:.65cqw}
-.canada-answer{display:flex;align-items:center;justify-content:center;background:#283960;border:2px solid #7793bf;border-radius:.4cqw;padding:0 1cqw;font-size:2.7cqw;line-height:1;min-width:0;overflow:hidden}
-.canada-answer.covered{background:#344e80;color:#f6d4ab}.canada-answer.revealed{justify-content:space-between;background:#121b33;text-transform:uppercase}.canada-answer-label{min-width:0;overflow:hidden;white-space:nowrap}.canada-answer b{color:#f6d4ab;margin-left:.6cqw}
-.canada-teams{position:relative;width:100%;flex:1;min-height:0}.canada-stage .harvey-family{bottom:0;height:100%;width:43%}.canada-stage .harvey-family-0{left:2%}.canada-stage .harvey-family-1{right:2%}
 .canada-fast-board{--scene-ratio:1758 / 991;background:url('/assets/canada-fast-board.webp') center/100% 100% no-repeat}
 .canada-fast-row{position:absolute;top:calc(17.45% + var(--row)*11.2%);width:38%;height:8.6%;display:grid;grid-template-columns:84% 14%;gap:2%;color:white;font-weight:700;font-size:3.85cqw;line-height:1;align-items:stretch;isolation:isolate}
 .canada-fast-row.col-0{left:11.1%}.canada-fast-row.col-1{left:50.8%}
@@ -32,4 +23,38 @@
 @media(prefers-reduced-motion:reduce){.canada-fast-row span.sweeping,.canada-red-block{animation-duration:.01s}}
 
 .canada-fast-row::before{content:"";position:absolute;left:0;width:84%;height:100%;background:#000;border-radius:.25cqw;z-index:-1}
-.canada-stage .harvey-family{display:flex;flex-direction:column;justify-content:flex-end}.canada-stage .harvey-players{min-height:0;flex:1;align-items:flex-end}.canada-stage .harvey-players article{max-height:100%;overflow:hidden}.canada-stage .harvey-players img{max-height:100%;object-fit:cover}
+
+/* Canadian opening and custom maple-leaf introduction, framed for widescreen TVs. */
+.canada-opening-title{background:#061b48;border:0;padding:0;display:grid;place-items:center;width:min(100%,1300px);aspect-ratio:16/9;overflow:hidden}
+.canada-opening-title img{height:100%;max-height:100%;max-width:100%;object-fit:contain}
+.canada-intro-family{position:relative;container-type:inline-size;width:min(100%,1300px);aspect-ratio:16/9;padding:0;border:0;border-radius:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 70%,#5b1020 0%,#200f27 63%,#0d1225 100%)}
+.canada-intro-family::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8%,#ea23444a 8.3% 8.7%,transparent 9% 12%);z-index:-1}
+.canada-intro-family .canada-maple-arch{position:absolute;left:4%;top:7%;width:92%;height:76%;border:.6cqw solid #e6aa74;border-radius:50% 50% 0 0 / 100% 100% 0 0;background:radial-gradient(ellipse at top,#921731,#250d27 85%);overflow:hidden;box-shadow:0 0 2cqw #ca365b}
+.canada-intro-family .canada-maple-wall{display:grid;grid-template-columns:repeat(18,1fr);gap:.2cqw;height:auto;width:100%;padding:3%;opacity:.75}
+.canada-maple-wall span{font-size:2.2cqw;line-height:1.25;filter:saturate(1.4) drop-shadow(0 0 .35cqw #e55270);color:#e84055}
+.canada-intro-family .canada-arch-lamps{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.canada-arch-lamps i{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:.96cqw;height:.96cqw;border-radius:50%;background:#fff4cc;box-shadow:0 0 .75cqw .15cqw #ffc080}
+.canada-intro-family .canada-intro-lineup{position:absolute;bottom:23%;left:12%;width:76%;height:53%;display:flex;align-items:flex-end;justify-content:center;gap:1.4cqw}
+.canada-intro-family .contestant-portrait{height:auto;width:min(19%,18cqw);aspect-ratio:3/4;border:.16cqw solid #e8c5a1;border-radius:.35cqw;overflow:hidden;background:#142750;box-shadow:0 .4cqw 1cqw #0b0b19}
+.canada-intro-podium{position:absolute;left:10%;width:80%;bottom:9%;height:15%;display:grid;place-items:center;border:.45cqw solid #fff4d7;border-radius:1.3cqw;background:linear-gradient(140deg,#9d2337,#36112c 70%,#123366);box-shadow:0 0 1.4cqw #ff3e58,inset 0 0 .8cqw #fbe2ad;color:#fff4dc;font:700 3.2cqw/1 'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.canada-intro-podium strong{max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-display .canada-intro-family,.tv-display .canada-opening-title{width:min(100%,calc(100cqh * 16 / 9));max-height:100%}
+/* Live game overlays align with the three score displays and center screen in the supplied stage photo. */
+.canada-stage{--scene-ratio:16 / 9;position:relative;display:block;background:url('/assets/canada-stage.webp') center/100% 100% no-repeat;border:0;border-radius:0;padding:0}
+.canada-stage .canada-bank,.canada-wing-score{position:absolute;display:grid;place-items:center;padding:0;color:#fff;background:linear-gradient(145deg,#207ab8,#061d52);border:0;border-radius:0;font:700 3.2cqw/1 'Oswald',sans-serif;text-shadow:0 .12cqw .15cqw #071b43}
+.canada-stage .canada-bank{left:45.4%;top:17.9%;width:7.1%;height:6.8%}
+.canada-wing-score{top:36.8%;width:7.5%;height:6.8%;font-size:2.8cqw}.canada-wing-score.side-0{left:25.9%}.canada-wing-score.side-1{left:64.0%}
+.canada-stage .canada-survey-grid{position:absolute;left:37.65%;top:27.05%;width:22.55%;height:23.5%;display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,minmax(0,1fr));grid-template-columns:repeat(2,minmax(0,1fr));gap:.27cqw;padding:.3cqw;background:#061225;border:0;border-radius:.28cqw}
+.canada-stage .canada-answer{display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;border:.11cqw solid #c3d8ef;box-shadow:inset 0 0 .12cqw #b1d9ff;border-radius:.12cqw;background:linear-gradient(165deg,#4b91c6 0%,#145c9f 45%,#0b3266 100%);padding:0 .14cqw;font:700 1.3cqw/1 'Oswald',sans-serif;color:white}
+.canada-stage .canada-answer.covered strong{background:#102f64;border:.08cqw solid #bfd7ee;border-radius:.25cqw;min-width:2cqw;padding:.15cqw .25cqw;text-align:center;font-size:1.45cqw}
+.canada-stage .canada-answer.revealed{background:linear-gradient(120deg,#15568e,#11355f);justify-content:stretch}
+.canada-stage .canada-answer b{color:#fff;flex:none;display:grid;place-items:center;align-self:stretch;width:22%;margin:0;background:#397bb2;border-left:.08cqw solid #96b8dc}
+.canada-stage .canada-answer-label{min-width:0;overflow:hidden;white-space:nowrap;flex:1;text-align:center;padding:0 .1cqw}
+.canada-stage-family{position:absolute;top:47%;height:29%;width:26%;display:flex;flex-direction:column;justify-content:flex-end;gap:.25cqw}
+.canada-stage-family.side-0{left:1%}.canada-stage-family.side-1{right:1%}
+.canada-stage-lineup{display:flex;align-items:flex-end;justify-content:center;gap:.23cqw;height:84%;min-height:0}
+.canada-stage-lineup article{height:100%;width:19%;min-width:0;display:flex;align-items:flex-end}
+.canada-stage-lineup article.active .contestant-portrait{outline:.16cqw solid #fff0a5}
+.canada-stage-lineup .contestant-portrait{width:100%;height:auto;aspect-ratio:3/4;overflow:hidden;border:.12cqw solid #e7d1ae;background:#132848}
+.canada-stage-lineup img{width:100%;height:100%;object-fit:cover}
+.canada-family-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;text-transform:uppercase;text-align:center;font:700 1.7cqw/1.2 'Oswald',sans-serif;background:linear-gradient(105deg,#133e83,#071c4c);color:#fff;padding:.4cqw .3cqw;border:.1cqw solid #e1bd93;border-radius:.12cqw}

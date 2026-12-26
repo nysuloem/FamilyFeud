@@ -1,16 +1,27 @@
 function isCanada(){return state?.era==='canada';}
-function canadaOpening(){return '<div class="canada-opening-title"><span aria-hidden="true">🍁</span><h1>CANADA</h1></div>';}
+function canadaOpening(){return '<div class="canada-opening-title"><img src="/assets/canada-logo.webp" alt="Family Feud Canada"></div>';}
 function canadaFamilyIntro(family){
-  return '<section class="canada-intro-family"><h1>'+escapeHtml(family.name)+' FAMILY</h1><div>'+family.playerIds.map(id=>contestantPortrait(state.players.find(p=>p.id===id),'harvey')).join('')+'</div></section>';
+  const lamps=Array.from({length:37},(_,i)=>{
+    const angle=Math.PI*i/36;
+    return '<i style="--x:'+(50-46*Math.cos(angle)).toFixed(2)+'%;--y:'+(83-76*Math.sin(angle)).toFixed(2)+'%"></i>';
+  }).join('');
+  const leaves=Array.from({length:252},()=>'<span>🍁</span>').join('');
+  return '<section class="canada-intro-family"><div class="canada-maple-arch"><div class="canada-maple-wall" aria-hidden="true">'+leaves+'</div></div><div class="canada-arch-lamps" aria-hidden="true">'+lamps+'</div><div class="canada-intro-lineup">'+family.playerIds.map(id=>contestantPortrait(state.players.find(p=>p.id===id),'harvey')).join('')+'</div><div class="canada-intro-podium"><strong>'+escapeHtml(family.name)+' FAMILY</strong></div></section>';
 }
 async function runCanadaIntroduction(){
   const content=document.querySelector('#introContent');
+  const opening=document.createElement('video');
+  opening.src='/assets/canada-opening.mp4';opening.preload='auto';opening.playsInline=true;
   const video=document.createElement('video');
   video.src='/assets/canada-host-intro.mp4';video.preload='auto';video.playsInline=true;
   const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
   const cuePromise=fetch('/api/room/'+state.code+'/announcement?family=0&part=start').then(r=>r.ok&&r.status!==204?r.blob():null).catch(()=>null);
-  startIntroBackgroundMusic('/assets/harvey-family-intro-bed.mp3');
   try{
+    if(content)content.innerHTML='<section class="canada-intro-video canada-opening-video"></section>';
+    content?.querySelector('.canada-opening-video')?.append(opening);
+    try{await playAudioElement(opening);}catch{if(content)content.innerHTML=canadaOpening();}
+    if(state.phase!=='intro')return;
+    startIntroBackgroundMusic('/assets/harvey-family-intro-bed.mp3');
     const announcements=await announcementsPromise;
     for(let i=0;i<state.families.length;i++){
       if(state.phase!=='intro')return;
@@ -39,9 +50,12 @@ function canadaFaceoff(){
   }).join('')+'</section>';
 }
 function canadaStage(round){
-  const count=round.answers.length;
-  const panels=round.answers.map((a,i)=>'<div class="canada-answer '+(a.text?'revealed':'covered')+'" data-board-slot="'+i+'">'+(a.text?'<span class="canada-answer-label">'+escapeHtml(a.text)+'</span><b>'+a.points+'</b>':'<strong>'+(i+1)+'</strong>')+'</div>').join('');
-  return '<section class="canada-stage"><div class="canada-bank">'+state.bank+'</div><div class="canada-survey-grid" style="--rows:'+Math.ceil(count/2)+'">'+panels+'</div><div class="canada-teams">'+[0,1].map(harveyFamily).join('')+'</div></section>';
+  const panels=Array.from({length:8},(_,i)=>{
+    const a=round.answers[i];
+    return '<div class="canada-answer '+(a?.text?'revealed':a?'covered':'unused')+'" data-board-slot="'+i+'">'+(a?.text?'<span class="canada-answer-label">'+escapeHtml(a.text)+'</span><b>'+a.points+'</b>':a?'<strong>'+(i+1)+'</strong>':'')+'</div>';
+  }).join('');
+  const teams=state.families.map((f,i)=>'<section class="canada-stage-family side-'+i+'"><div class="canada-stage-lineup">'+f.playerIds.map(id=>'<article class="'+(state.turnPlayerId===id?'active':'')+'">'+contestantPortrait(state.players.find(p=>p.id===id),'harvey')+'</article>').join('')+'</div><strong class="canada-family-name">'+escapeHtml(f.name)+'</strong></section>').join('');
+  return '<section class="canada-stage"><div class="canada-bank" aria-label="Round bank">'+state.bank+'</div><div class="canada-wing-score side-0" aria-label="Left family score">'+state.scores[0]+'</div><div class="canada-wing-score side-1" aria-label="Right family score">'+state.scores[1]+'</div><div class="canada-survey-grid">'+panels+'</div>'+teams+'</section>';
 }
 const canadaRevealStarts=new Map();
 function canadaFastStage(){
