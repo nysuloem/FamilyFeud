@@ -1,0 +1,42 @@
+const test=require('node:test'), assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=p=>fs.readFileSync(p,'utf8');
+function harness(fail=false){
+ const calls=[], v={setAttribute(){}};
+ const content={innerHTML:'',querySelector(selector){assert.equal(selector,'.dawson-opening-video');return {append(video){assert.equal(video,v);calls.push('mounted')}}}};
+ const state={phase:'intro',families:[{name:'First',playerIds:['a']},{name:'Second',playerIds:['b']}],faceoff:{buzzedBy:'b',players:['a','b']}};
+ const x=vm.createContext({state,window:{},document:{createElement:()=>v},escapeHtml:String,stopIntroBackgroundMusic:async ms=>{assert.equal(ms,0);calls.push('music stopped')},playAudioElement:async (video,signal,onStart)=>{assert.equal(video,v);calls.push(video.src);if(fail)throw Error('video unavailable');onStart();calls.push('playing');onStart();calls.push('ended')},playAudioFile:async src=>calls.push(src)});
+ vm.runInContext(source('public/dawson.js'),x);return {x,content,calls,v};
+}
+test('Dawson host video retains bed until playing and waits for video end',async()=>{
+ const {x,content,calls,v}=harness();
+ assert.equal(x.prepareDawsonHostVideo(),v);assert.equal(v.preload,'auto');assert.equal(v.playsInline,true);
+ await x.playDawsonHostVideo(content,v);
+ assert.deepEqual(calls,['mounted','/assets/dawson-host-intro.mp4','music stopped','playing','ended']);
+ assert.match(content.innerHTML,/dawson-opening-video/);
+});
+test('Dawson host media failure preserves prior photo/audio fallback',async()=>{
+ const {x,content,calls,v}=harness(true);x.prepareDawsonHostVideo();
+ await x.playDawsonHostVideo(content,v);
+ assert.deepEqual(calls,['mounted','/assets/dawson-host-intro.mp4','music stopped','/assets/intro-theme.mp3']);
+ assert.match(content.innerHTML,/richard-dawson-isolated.png/);
+});
+test('Dawson podium is aligned to supplied photo and only winning side lights',()=>{
+ const {x}=harness();
+ const html=x.faceoffPodiumLights();
+ assert.match(html,/viewBox="0 0 1155 864"/);
+ assert.match(html,/class="podium-light-panel lit" data-podium-side="1"/);
+ assert.doesNotMatch(html,/class="podium-light-panel lit" data-podium-side="0"/);
+ const css=source('public/dawson.css');
+ assert.match(css,/dawson-faceoff-new.webp/);
+ assert.match(css,/aspect-ratio:1155\/864/);
+ assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\):not\(\.dawson-opening-title\)/);
+ assert.match(source('public/tv-display.css'),/--scene-ratio:1155 \/ 864/);
+});
+test('Dawson host clip follows both family announcements and precedes souvenir',()=>{
+ const app=source('public/app.js');
+ const start=app.indexOf('const hostVideo=prepareDawsonHostVideo()');
+ const family=app.indexOf("await playFamilyAnnouncement(index, 'members'",start);
+ const video=app.indexOf('await playDawsonHostVideo(introContent,hostVideo)',family);
+ const souvenir=app.indexOf('state.kissStatus',video);
+ assert(start>=0&&family>start&&video>family&&souvenir>video);
+});

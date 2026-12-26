@@ -31,6 +31,35 @@ function dawsonHostIntroduction() {
   return `<div class="host-card"><img class="host-isolated" src="/assets/richard-dawson-isolated.png" alt="Richard Dawson"><div><h1 class="intro-title">RICHARD<br>DAWSON</h1></div></div>`;
 }
 
+function prepareDawsonHostVideo(){
+  const video=document.createElement('video');
+  video.src='/assets/dawson-host-intro.mp4';
+  video.preload='auto';
+  video.playsInline=true;
+  video.setAttribute('aria-label','Richard Dawson host entrance');
+  return video;
+}
+async function playDawsonHostVideo(content,video){
+  let stopped=false;
+  const stopBed=()=>{
+    if(stopped)return;
+    stopped=true;
+    return stopIntroBackgroundMusic(0);
+  };
+  try {
+    if(content)content.innerHTML='<section class="dawson-opening-video"></section>';
+    content?.querySelector('.dawson-opening-video')?.append(video);
+    await playAudioElement(video,undefined,stopBed);
+  } catch {
+    await stopBed();
+    if(state.phase!=='intro')return;
+    if(content)content.innerHTML=dawsonHostIntroduction();
+    await playAudioFile('/assets/intro-theme.mp3');
+  } finally {
+    await stopBed();
+  }
+}
+
 function dawsonOpeningTitle() {
   const bulbs=Array.from({length:48},(_,i)=>{
     const angle=i/48*Math.PI*2;
@@ -51,16 +80,17 @@ function dawsonFaceoff() {
 function faceoffPodiumLights() {
   // The first-buzzing family stays lit through question/contestant handoffs.
   const winner = state.faceoff.buzzedBy ? state.families.findIndex(f => f.playerIds.includes(state.faceoff.buzzedBy)) : -1;
+  // Coordinates are measured on the new 1155 x 864 reference photo.
+  // Only put lamps on the black recessed face, not the wood or metal trim.
   const points = [];
-  for (const y of [734, 774, 814, 854, 894, 934]) {
-    for (const x of [485, 528, 571, 614, 657, 700]) {
-      if (y !== 734 || x > 500) points.push([x,y]);
-    }
+  for (const y of [621,650,679,708,737,766]) {
+    for (const x of [385,416,447,478,509]) points.push([x,y]);
   }
-  points.push([447,690],[477,690],[447,726],[447,960],[477,960],[447,985],[477,985]);
-  const panels = [0,1].map(side => `<g class="podium-light-panel${winner === side ? ' lit' : ''}" data-podium-side="${side}">${points.map(([x,y])=>`<circle cx="${side === 0 ? x : 1426-x}" cy="${y}" r="7"/>`).join('')}</g>`).join('');
+  points.push([310,589],[338,589],[310,612],[338,612],
+              [310,766],[338,766],[310,789],[338,789],[310,812],[338,812]);
+  const panels = [0,1].map(side => `<g class="podium-light-panel${winner === side ? ' lit' : ''}" data-podium-side="${side}">${points.map(([x,y])=>`<circle cx="${side === 0 ? x : 1062-x}" cy="${y}" r="7"/>`).join('')}</g>`).join('');
   const label = winner < 0 ? 'Faceoff podium lights off' : `${escapeHtml(state.families[winner].name)} family buzzed first`;
-  return `<svg class="faceoff-podium-lights" viewBox="0 0 1438 1094" preserveAspectRatio="none" role="img" aria-label="${label}">${panels}</svg>`;
+  return `<svg class="faceoff-podium-lights" viewBox="0 0 1155 864" preserveAspectRatio="none" role="img" aria-label="${label}">${panels}</svg>`;
 }
 
 function dawsonFastStage() {
