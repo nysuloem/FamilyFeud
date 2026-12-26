@@ -56,3 +56,13 @@ test('opening title has the wooden frame before the first family',()=>{
  assert.doesNotMatch(css,/\.family-introduction:not\(\.combs-family-introduction\):not\(\.dawson-opening-title\)/);
  assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\)::before/);
 });
+
+test('Dawson uses supplied transparent reading cutout only while asking Fast Money questions',()=>{
+ const {x}=harness();
+ x.state.era='dawson';x.contestantPortrait=()=>'<div class="fast-guest"></div>';
+ assert.match(x.fastHostAndContestant({name:'Ada'},false),/dawson-fast-reading-cutout.webp/);
+ assert.match(x.fastHostAndContestant({name:'Ada'},true),/dawson-fast-reveal.png/);
+ assert.doesNotMatch(x.fastHostAndContestant({name:'Ada'},true),/dawson-fast-reading-cutout.webp/);
+ assert.match(source('public/dawson.css'),/\.fast-timed-host\{[^}]*object-fit:contain[^}]*background:transparent/);
+ assert.ok(fs.statSync('public/assets/dawson-fast-reading-cutout.webp').size>0);
+});

@@ -114,7 +114,7 @@ function dawsonFastStage() {
 function fastHostAndContestant(contestant, reveal){
   if (state?.era === 'combs') return combsFastHostAndContestant(contestant, reveal);
   if(reveal)return `<div class="fast-host-pair reveal-pair" aria-label="Richard Dawson beside ${escapeHtml(contestant.name)}"><img class="fast-reveal-host" src="/assets/dawson-fast-reveal.png" alt="Richard Dawson">${contestantPortrait(contestant, 'dawson', 'fast-guest')}<img class="fast-reveal-arm" src="/assets/dawson-fast-reveal.png" alt="" aria-hidden="true"></div>`;
-  return `<div class="fast-host-pair timed-pair"><img class="fast-timed-host" src="/assets/dawson-fast-reading.png" alt="Richard Dawson">${contestantPortrait(contestant, 'dawson', 'fast-guest')}</div>`;
+  return `<div class="fast-host-pair timed-pair"><img class="fast-timed-host" src="/assets/dawson-fast-reading-cutout.webp" alt="Richard Dawson">${contestantPortrait(contestant, 'dawson', 'fast-guest')}</div>`;
 }
 
 function dawsonFamilyIntroduction(family, era = 'dawson') {
