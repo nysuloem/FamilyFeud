@@ -61,7 +61,7 @@ function showLanding() {
 
 function showTestMenu() {
   clearInterval(bankStatusTimer);
-  app.innerHTML = `<main class="page"><section class="panel test-setup"><h1>TEST MODE</h1><p>Rehearse on your own. Two sample families are provided; you control whichever contestant is up. The normal AI host, judging, 15-second guesses, microphone, and reveals stay active.</p><p>Test mode deliberately repeats the same sample questions. Regular games draw unused surveys from a separate bank. Rehearsals do not consume that bank. AI audio, judging, and optional image generation use your configured API.</p><label>Era to rehearse<select id="testEra"><option value="dawson">Richard Dawson</option><option value="harvey">Steve Harvey</option><option value="random">Surprise me</option></select></label><label>Your contestant name <input id="testName" maxlength="24" value="Alex"></label><details><summary>Optional: use your photo and test the introduction souvenir</summary><div class="photo-row"><img class="photo-preview" id="testPreview" alt="Your optional photo"><label class="secondary file-button">Upload your photo<input type="file" id="testPhoto" accept="image/*"></label></div><label class="consent-check"><input type="checkbox" id="testKissConsent"><span>I am 18 or older, this is my photo, and I agree that OpenAI may create an obviously fictional Richard Dawson greeting-kiss souvenir using it. This is optional and only runs in a Richard Dawson introduction test.</span></label></details><div class="test-actions"><button class="primary" data-test-part="intro">Test Introduction + Round 1</button><button class="primary" data-test-part="fast">Test Fast Money</button></div><p>Fast Money includes player selection, both timed halves, both reveals, and the final payout.</p><a href="/">Back to regular games</a></section></main>`;
+  app.innerHTML = `<main class="page"><section class="panel test-setup"><h1>TEST MODE</h1><p>Rehearse on your own. Two sample families are provided; you control whichever contestant is up. The normal AI host, judging, 15-second guesses, microphone, and reveals stay active.</p><p>Test mode deliberately repeats the same sample questions. Regular games draw unused surveys from a separate bank. Rehearsals do not consume that bank. AI audio, judging, and optional image generation use your configured API.</p><label>Era to rehearse<select id="testEra"><option value="dawson">Richard Dawson</option><option value="harvey">Steve Harvey</option><option value="combs">Ray Combs</option><option value="random">Surprise me</option></select></label><label>Your contestant name <input id="testName" maxlength="24" value="Alex"></label><details><summary>Optional: use your photo and test the introduction souvenir</summary><div class="photo-row"><img class="photo-preview" id="testPreview" alt="Your optional photo"><label class="secondary file-button">Upload your photo<input type="file" id="testPhoto" accept="image/*"></label></div><label class="consent-check"><input type="checkbox" id="testKissConsent"><span>I am 18 or older, this is my photo, and I agree that OpenAI may create an obviously fictional Richard Dawson greeting-kiss souvenir using it. This is optional and only runs in a Richard Dawson introduction test.</span></label></details><div class="test-actions"><button class="primary" data-test-part="intro">Test Introduction + Round 1</button><button class="primary" data-test-part="fast">Test Fast Money</button></div><p>Fast Money includes player selection, both timed halves, both reveals, and the final payout.</p><a href="/">Back to regular games</a></section></main>`;
   let photo = '';
   document.querySelector('#testPhoto').onchange = async event => {
     const file = event.target.files[0]; if (!file) return;
@@ -70,7 +70,7 @@ function showTestMenu() {
   document.querySelectorAll('[data-test-part]').forEach(button => button.onclick = () => {
     const part = button.dataset.testPart;
     const era = val('#testEra');
-    const kissConsent = era !== 'harvey' && part === 'intro' && document.querySelector('#testKissConsent').checked;
+    const kissConsent = ['dawson','random'].includes(era) && part === 'intro' && document.querySelector('#testKissConsent').checked;
     if (kissConsent && !photo) return toast('Upload your own photo to test the souvenir.');
     unlockAudio();
     const buttons = [...document.querySelectorAll('[data-test-part]')]; buttons.forEach(b => b.disabled = true);
@@ -86,7 +86,7 @@ function isTestController() { return !!state?.testPart && state.adminId === myPl
 function testToolbar() {
   if (!state?.testPart) return '';
   const contestant = state.players.find(p => p.id === state.turnPlayerId);
-  return `<nav class="test-toolbar" aria-label="Test controls"><strong>TEST: ${isHarvey() ? "HARVEY" : "DAWSON"} · ${state.testPart === 'intro' ? 'INTRO + ROUND 1' : 'FAST MONEY'}</strong><span>${contestant ? `You control ${escapeHtml(contestant.name)}` : 'You control both families'}</span><a href="/?test=1">Restart / switch test</a><a href="/">Exit test</a></nav>`;
+  return `<nav class="test-toolbar" aria-label="Test controls"><strong>TEST: ${isHarvey() ? "HARVEY" : isCombs() ? "COMBS" : "DAWSON"} · ${state.testPart === 'intro' ? 'INTRO + ROUND 1' : 'FAST MONEY'}</strong><span>${contestant ? `You control ${escapeHtml(contestant.name)}` : 'You control both families'}</span><a href="/?test=1">Restart / switch test</a><a href="/">Exit test</a></nav>`;
 }
 
 function createRoom(mode, automatic = false) {
@@ -137,7 +137,8 @@ function render() {
   const inLobby = !state.testPart && ['lobby', 'generating'].includes(state.phase);
   document.body?.classList?.toggle('feud-lobby', inLobby);
   document.body?.classList?.toggle('harvey-era', !inLobby && isHarvey());
-  document.body?.classList?.toggle('dawson-era', !inLobby && !isHarvey());
+  document.body?.classList?.toggle('combs-era', !inLobby && isCombs());
+  document.body?.classList?.toggle('dawson-era', !inLobby && !isHarvey() && !isCombs());
   updateTVDisplay();
   syncFastMicrophone();
   if (state.testPart && state.phase === 'generating') {
@@ -187,7 +188,7 @@ function renderFaceoffBuzzer(){
 
 function renderIntro() {
   if (introRun && document.querySelector('#introContent')) return;
-  const opening = isHarvey() ? harveyOpeningLogo() : dawsonOpeningTitle();
+  const opening = isHarvey() ? harveyOpeningLogo() : isCombs() ? combsOpening() : dawsonOpeningTitle();
   app.innerHTML = `${testToolbar()}<section class="intro-overlay"><div class="intro-content" id="introContent">${opening}</div></section>`;
   runIntro();
 }
@@ -198,6 +199,7 @@ async function runIntro() {
   introRun = true;
   try {
     if (isHarvey()) { await runHarveyIntroduction(); return; }
+    if (isCombs()) { await runCombsIntroduction(); return; }
     // The sequence is deliberate: opening clip, family introductions over the
     // supplied music bed, then the host clip.
     const announcementsPromise=preloadFamilyAnnouncements();
@@ -312,7 +314,7 @@ function renderGame() {
   clearInterval(fastTimer); introRun = false;
   const round = state.round >= 0 ? state.game.rounds[state.round] : null;
   const faceoffScene = showFaceoffScene();
-  const gameStage = isHarvey() ? (faceoffScene ? harveyFaceoff() : round ? harveyStage(round) : harveyFastStage()) : (faceoffScene ? dawsonFaceoff() : round ? dawsonStage(round) : dawsonFastStage());
+  const gameStage = isHarvey() ? (faceoffScene ? harveyFaceoff() : round ? harveyStage(round) : harveyFastStage()) : isCombs() ? (faceoffScene ? combsFaceoff() : round ? combsStage(round) : dawsonFastStage()) : (faceoffScene ? dawsonFaceoff() : round ? dawsonStage(round) : dawsonFastStage());
   const tvOnlyBoard = isDisplay;
   const hideNarration = isDisplay || !!state.testPart;
   app.innerHTML = `${testToolbar()}<main class="game-shell ${faceoffScene ? 'faceoff-layout' : ''} ${tvOnlyBoard ? 'board-only' : ''}"><section class="stage">${gameStage}${closingStage === 'celebration' ? celebrationOverlay() : ''}</section>${hideNarration ? '' : `<div class="status-banner">${escapeHtml(state.message)}</div>`}${tvOnlyBoard ? '' : `<section class="controls" id="controls">${phoneStrikes()}${controls()}${rereadControl()}${goodAnswerControl()}</section>`}</main>`;
@@ -331,7 +333,7 @@ function renderGame() {
 function closingCard() {
   if (!['credits','jason','done'].includes(closingStage)) return null;
   if (closingStage === 'credits') {
-    const host = isHarvey() ? 'STEVE HARVEY' : 'RICHARD DAWSON';
+    const host = isHarvey() ? 'STEVE HARVEY' : isCombs() ? 'RAY COMBS' : 'RICHARD DAWSON';
     const families = (state.families || []).map(f => `${escapeHtml(f.name)} FAMILY`).join(' <span>•</span> ');
     const contestants = (state.players || []).map(p => escapeHtml(p.name)).join(' · ');
     const credits = (state.endCredits || []).map(credit => `<article><small>${escapeHtml(credit.role)}</small><strong>${escapeHtml(credit.name)}</strong></article>`).join('');
@@ -386,7 +388,7 @@ function playClosingAudio(src) {
 
 // Refit after every reveal, font load and resize; retain the full answer text.
 function fitBoardLabels() {
-  for (const label of document.querySelectorAll?.('.dawson-label, .harvey-slot.revealed > span') || []) {
+  for (const label of document.querySelectorAll?.('.dawson-label, .harvey-slot.revealed > span, .combs-answer-label') || []) {
     label.style.fontSize = '';
     const style = getComputedStyle(label);
     const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
@@ -431,7 +433,7 @@ function fastStage() {
 function fastRevealStage(){
   const idx=state.fastRevealIndex, contestant=state.players.find(p=>p.id===state.fastPlayers[idx]);
   const shown=state.phase==='fast_reveal_done'?5:state.fastRevealCount;
-  const rows=state.game.fastMoney.slice(0,shown).map((q,i)=>`<div class="fm-reveal-row"><div><small>${escapeHtml(q.question)}</small><strong>${escapeHtml(state.fastAnswers[idx]?.[i]||'NO ANSWER')}</strong>${idx===1?`<em>Number one: ${escapeHtml(state.fastTopAnswers?.[i]||'')}</em>`:''}</div><span>${state.fastScores[idx]?.[i]||0}</span></div>`).join('');
+  const rows=state.game.fastMoney.slice(0,shown).map((q,i)=>`<div class="fm-reveal-row"><div><small>${escapeHtml(q.question)}</small><strong>${escapeHtml(state.fastAnswers[idx]?.[i]||'NO ANSWER')}</strong></div><span>${state.fastScores[idx]?.[i]||0}</span></div>`).join('');
   return `<div class="panel fast-results"><div class="winner">${escapeHtml(contestant?.name||'PLAYER')}’S ANSWERS</div>${rows}</div>`;
 }
 
@@ -542,7 +544,7 @@ async function playHostSpeech(url,text,cueId,sound){
   let didStart=false;
   const started=()=>{
     if(signal.aborted||didStart)return;didStart=true;
-    if(sound==='faceoff_walkup'){session.music=new Audio(isHarvey()?'/assets/harvey-faceoff-walkup.mp3':'/assets/faceoff-walkup.mp3');session.music.volume=.3;session.music.play().catch(()=>{});}
+    if(sound==='faceoff_walkup'&&!isCombs()){session.music=new Audio(isHarvey()?'/assets/harvey-faceoff-walkup.mp3':'/assets/faceoff-walkup.mp3');session.music.volume=.3;session.music.play().catch(()=>{});}
     if(isAudioController())socket.emit('cueStarted',{code:roomCode,cueId});
   };
   let objectUrl;

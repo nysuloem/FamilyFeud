@@ -79,12 +79,11 @@ function dawsonFastStage() {
   const portraits = contestant ? fastHostAndContestant(contestant, reveal) : '';
   const clockVisible = !!contestant && ['fast_play','host_wait'].includes(state.phase);
   const remaining = state.fastDeadline ? Math.max(0, Math.ceil((state.fastDeadline - serverTime()) / 1000)) : state.fastIndex === 1 ? 60 : 45;
-  const topIndex = state.phase === 'fast_post_win' ? state.fastTopRevealCount - 1 : state.fastRevealCount - 1;
-  const currentTop = reveal && idx === 1 && topIndex >= 0 ? state.fastTopAnswers?.[topIndex] : null;
-  return `<section class="dawson-fast-shell ${both ? 'fast-both' : reveal ? 'fast-first-reveal' : 'fast-timed'}" aria-label="Fast Money"><div class="fast-split"><div class="fast-answer-panel">${rows(0)}</div><div class="fast-answer-panel">${both ? rows(1) : reveal ? portraits : rows(1)}</div><div class="fast-total">${dotNumber(total)}<span>TOTAL</span></div></div>${!reveal ? portraits : ''}${clockVisible ? `<div class="fast-clock" data-fast-clock>${dotNumber(remaining, 2)}</div>` : ''}${currentTop ? `<div class="fast-top-answer">NUMBER ONE: ${escapeHtml(currentTop)}</div>` : ''}${['fast_early_win','fast_results'].includes(state.phase) ? `<div class="fast-payout">${total >= 200 ? '$10,000' : '$' + Number(state.fastPrize || 0).toLocaleString()}<small>${total} POINTS</small></div>` : ''}</section>`;
+  return `<section class="dawson-fast-shell ${both ? 'fast-both' : reveal ? 'fast-first-reveal' : 'fast-timed'}" aria-label="Fast Money"><div class="fast-split"><div class="fast-answer-panel">${rows(0)}</div><div class="fast-answer-panel">${both ? rows(1) : reveal ? portraits : rows(1)}</div><div class="fast-total">${dotNumber(total)}<span>TOTAL</span></div></div>${!reveal ? portraits : ''}${clockVisible ? `<div class="fast-clock" data-fast-clock>${dotNumber(remaining, 2)}</div>` : ''}${['fast_early_win','fast_results'].includes(state.phase) ? `<div class="fast-payout">${total >= 200 ? '$10,000' : '$' + Number(state.fastPrize || 0).toLocaleString()}<small>${total} POINTS</small></div>` : ''}</section>`;
 }
 
 function fastHostAndContestant(contestant, reveal){
+  if (state?.era === 'combs') return combsFastHostAndContestant(contestant, reveal);
   if(reveal)return `<div class="fast-host-pair reveal-pair" aria-label="Richard Dawson beside ${escapeHtml(contestant.name)}"><img class="fast-reveal-host" src="/assets/dawson-fast-reveal.png" alt="Richard Dawson">${contestantPortrait(contestant, 'dawson', 'fast-guest')}<img class="fast-reveal-arm" src="/assets/dawson-fast-reveal.png" alt="" aria-hidden="true"></div>`;
   return `<div class="fast-host-pair timed-pair"><img class="fast-timed-host" src="/assets/dawson-fast-reading.png" alt="Richard Dawson">${contestantPortrait(contestant, 'dawson', 'fast-guest')}</div>`;
 }

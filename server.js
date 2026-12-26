@@ -368,7 +368,7 @@ async function resolveAnswer(room, contestant, given, timedOut = false) {
 
 io.on('connection', socket => {
   socket.on('createTestRoom', async ({ part, name, photo, kissConsent = false, era = 'dawson' } = {}, reply) => {
-    if (!['dawson','harvey','random'].includes(era)) return reply?.({ ok: false, error: 'Choose an available era.' });
+    if (!['dawson','harvey','combs','random'].includes(era)) return reply?.({ ok: false, error: 'Choose an available era.' });
     if (!['intro', 'fast'].includes(part)) return reply?.({ ok: false, error: 'Choose an introduction or Fast Money test.' });
     if (photo && (typeof photo !== 'string' || photo.length > 1_500_000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))) return reply?.({ ok: false, error: 'Please use a smaller JPG, PNG, or WebP photo.' });
     if (kissConsent && !photo) return reply?.({ ok: false, error: 'Upload your own photo to test the optional souvenir.' });
@@ -494,7 +494,7 @@ io.on('connection', socket => {
     const room = rooms.get(String(code).toUpperCase());
     const contestantId = testController(room, socket.id) ? playerId : socket.id;
     if (!room || room.phase !== 'faceoff' || !room.faceoff?.canBuzz || room.faceoff.buzzedBy || !room.faceoff.players.includes(contestantId)) return;
-    room.faceoff.buzzedBy = contestantId; room.faceoff.canBuzz = false;
+    room.faceoff.buzzedBy = contestantId; room.faceoff.buzzedAt = Date.now(); room.faceoff.canBuzz = false;
     cancelHostedCue(room);
     room.message = `${player(room, contestantId).name} buzzed in! Fifteen seconds.`;
     emitCue(room, room.message, 'buzz', false); openAnswer(room, contestantId);
@@ -958,7 +958,7 @@ function revealNextFastAnswer(room) {
         if (idx === 1) {
           const revealedTotal = room.fastScores[0].reduce((sum, value) => sum + (Number(value) || 0), 0)
             + room.fastScores[1].slice(0, room.fastRevealCount).reduce((sum, value) => sum + (Number(value) || 0), 0);
-          if (revealedTotal >= 200) return completeFastMoney(room, room.fastRevealCount);
+          if (revealedTotal >= 200) return runHostedCue(room, `${points} ${points === 1 ? 'point' : 'points'}.${top}`, null, () => completeFastMoney(room, room.fastRevealCount));
         }
         runHostedCue(room, `${points} ${points === 1 ? 'point' : 'points'}.${top}`, null, () => revealNextFastAnswer(room));
       });
@@ -970,7 +970,7 @@ function revealNextFastAnswer(room) {
 
 function multiplier(round) { return round < 2 ? 1 : round === 2 ? 2 : 3; }
 async function prepareKissImage(room) {
-  if (room.era === 'harvey') { room.kissStatus = 'off'; room.kissPlayerId = null; return; }
+  if (room.era !== 'dawson') { room.kissStatus = 'off'; room.kissPlayerId = null; return; }
   const volunteers = room.players.filter(p => p.kissConsent);
   if (!volunteers.length) return;
   const chosen = volunteers[Math.floor(Math.random() * volunteers.length)];
