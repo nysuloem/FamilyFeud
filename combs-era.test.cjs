@@ -38,3 +38,25 @@ test('intro uses only supplied photograph and waits for supplied recording',asyn
   await x.runCombsIntroduction();
   assert.deepEqual(log,['/assets/combs-intro.mp3']);
 });
+test('Combs families follow the shared sliding reveal before the host recording',async()=>{
+  const calls=[],families=[{name:'Brown',playerIds:['a']},{name:'Green',playerIds:['b']}];
+  const content={innerHTML:'',querySelector:()=>({classList:{add:n=>calls.push('door '+n)}})};
+  const x=vm.createContext({window:{},document:{querySelector:()=>content},state:{phase:'intro',families,players:[{id:'a',name:'Ada'},{id:'b',name:'Ben'}]},escapeHtml:String,contestantPortrait:p=>p.name,preloadFamilyAnnouncements:async()=>({}),playFamilyAnnouncement:async(i,part)=>{calls.push(i+':'+part);assert.match(content.innerHTML,/combs-family-introduction/);assert.match(content.innerHTML,/family-name-door/);assert.doesNotMatch(content.innerHTML,/combs-intro-photo/);},refreshContestantBadges(){},setTimeout:fn=>fn(),playAudioFile:async path=>{calls.push(path);assert.match(content.innerHTML,/combs-intro-photo.webp/);},speakAsync:()=>assert.fail('unexpected fallback')});
+  vm.runInContext(source('public/dawson.js'),x);
+  vm.runInContext(source('public/combs.js'),x);
+  // No layout engine in the VM; exercise the shared production markup and sequence.
+  vm.runInContext('fitFamilyName=()=>{}',x);
+  await x.runCombsIntroduction();
+  assert.deepEqual(calls,['0:name','door open','0:members','1:name','door open','1:members','/assets/combs-intro.mp3']);
+  assert.match(x.dawsonFamilyIntroduction(families[0]),/class="family-introduction"/);
+  assert.doesNotMatch(x.dawsonFamilyIntroduction(families[0]),/combs-family-introduction/);
+});
+test('TV frame uniformly scales 16:9 resolutions and retains clock clearance',()=>{
+  const x=vm.createContext({window:{},document:{}});
+  vm.runInContext(source('public/tv-display.js'),x);
+  assert.equal(x.tvDisplayScale(1280,720),2/3);
+  assert.equal(x.tvDisplayScale(1920,1080),1);
+  assert.equal(x.tvDisplayScale(3840,2160),2);
+  assert.equal(x.tvDisplayScale(1024,768),1024/1920);
+  assert.match(source('public/tv-display.css'),/board-only>\.stage:has\(\.harvey-fast-clock\)\{padding-bottom:76px\}/);
+});

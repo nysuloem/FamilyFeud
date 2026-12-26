@@ -188,7 +188,7 @@ function renderFaceoffBuzzer(){
 
 function renderIntro() {
   if (introRun && document.querySelector('#introContent')) return;
-  const opening = isHarvey() ? harveyOpeningLogo() : isCombs() ? combsOpening() : dawsonOpeningTitle();
+  const opening = isHarvey() ? harveyOpeningLogo() : isCombs() ? (state.families?.length ? combsFamilyIntroduction(state.families[0]) : '') : dawsonOpeningTitle();
   app.innerHTML = `${testToolbar()}<section class="intro-overlay"><div class="intro-content" id="introContent">${opening}</div></section>`;
   runIntro();
 }

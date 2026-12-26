@@ -87,14 +87,14 @@ function fastHostAndContestant(contestant, reveal){
   return `<div class="fast-host-pair timed-pair"><img class="fast-timed-host" src="/assets/dawson-fast-reading.png" alt="Richard Dawson">${contestantPortrait(contestant, 'dawson', 'fast-guest')}</div>`;
 }
 
-function dawsonFamilyIntroduction(family) {
+function dawsonFamilyIntroduction(family, era = 'dawson') {
   const bulbs = Array.from({length:48},(_,i)=>{
     const angle=i/48*Math.PI*2;
     return `<circle cx="${500+473*Math.cos(angle)}" cy="${300+272*Math.sin(angle)}" r="7"/>`;
   }).join('');
-  return `<section class="family-introduction" aria-label="Introducing the ${escapeHtml(family.name)} family"><div class="family-reveal-window"><div class="intro-family-lineup">${family.playerIds.map(id=>{
+  return `<section class="family-introduction${era==='combs'?' combs-family-introduction':''}" aria-label="Introducing the ${escapeHtml(family.name)} family"><div class="family-reveal-window"><div class="intro-family-lineup">${family.playerIds.map(id=>{
     const p=state.players.find(p=>p.id===id);
-    return `<article class="intro-family-member">${contestantPortrait(p, 'dawson')}</article>`;
+    return `<article class="intro-family-member">${contestantPortrait(p, era)}</article>`;
   }).join('')}</div><div class="intro-family-rail">${escapeHtml(family.name)} FAMILY</div><div class="family-name-door"><span class="oval-flourish flourish-top" aria-hidden="true">✦ ❧ ✦</span><h1 style="--name-size:${family.name.length>16?'6.5':family.name.length>10?'8':'11'}cqw">${escapeHtml(family.name)}</h1><span class="oval-flourish flourish-bottom" aria-hidden="true">✦ ❧ ✦</span></div></div><svg class="intro-oval-bulbs" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">${bulbs}</svg></section>`;
 }
 

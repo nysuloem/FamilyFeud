@@ -28,24 +28,32 @@ function combsFastHostAndContestant(contestant,reveal){
 function combsOpening(){
   return `<section class="combs-opening"><img src="/assets/combs-intro-photo.webp" alt="Ray Combs at the podium"></section>`;
 }
+function combsFamilyIntroduction(family){
+  return dawsonFamilyIntroduction(family,'combs');
+}
 async function runCombsIntroduction(){
   const content=document.querySelector('#introContent');
   const announcementsPromise=preloadFamilyAnnouncements();
+  if(content&&state.families.length)content.innerHTML=combsFamilyIntroduction(state.families[0]);
+  const announcements=await announcementsPromise;
+  for(let i=0;i<state.families.length;i++){
+    if(state.phase!=='intro')return;
+    if(content)content.innerHTML=combsFamilyIntroduction(state.families[i]);
+    refreshContestantBadges();
+    fitFamilyName();
+    document.fonts?.ready.then(fitFamilyName);
+    await playFamilyAnnouncement(i,'name',announcements);
+    if(state.phase!=='intro')return;
+    content?.querySelector('.family-reveal-window')?.classList.add('open');
+    await new Promise(resolve=>setTimeout(resolve,1050));
+    if(state.phase!=='intro')return;
+    await playFamilyAnnouncement(i,'members',announcements);
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  if(state.phase!=='intro')return;
   if(content)content.innerHTML=combsOpening();
   try { await playAudioFile('/assets/combs-intro.mp3'); }
   catch { await speakAsync("And here's your host, Ray Combs!"); }
   if(state.phase!=='intro')return;
-  const announcements=await announcementsPromise;
-  for(let i=0;i<state.families.length;i++){
-    if(state.phase!=='intro')return;
-    const f=state.families[i];
-    if(content)content.innerHTML=`<section class="combs-intro-family"><h1>${escapeHtml(f.name)} FAMILY</h1><div>${f.playerIds.map(id=>{const p=state.players.find(p=>p.id===id);return p?contestantPortrait(p,'combs'):''}).join('')}</div></section>`;
-    refreshContestantBadges();
-    await playFamilyAnnouncement(i,'name',announcements);
-    if(state.phase!=='intro')return;
-    await playFamilyAnnouncement(i,'members',announcements);
-  }
-  if(state.phase!=='intro')return;
-  if(content)content.innerHTML=combsOpening();
   await new Promise(resolve=>setTimeout(resolve,900));
 }

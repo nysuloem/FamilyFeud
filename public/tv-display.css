@@ -15,7 +15,7 @@ body.tv-display{height:100dvh;min-height:0;overflow:hidden;background:#08090d}
 .tv-display .harvey-faceoff{--scene-ratio:1740 / 904}
 .tv-display .harvey-fast-shell{--scene-ratio:16 / 9}
 /* The modern Fast Money clock extends below its board; reserve that space. */
-.tv-display .stage:has(.harvey-fast-shell){padding-bottom:60px}
+.tv-display .game-shell.board-only>.stage:has(.harvey-fast-clock){padding-bottom:76px}
 .tv-display .stage-round{font-size:22px}
 .tv-display .dawson-label{font-size:24px}
 .tv-display .dawson-points{font-size:28px}
@@ -60,3 +60,4 @@ body.tv-display{height:100dvh;min-height:0;overflow:hidden;background:#08090d}
 .tv-display .good-answer-shout{top:calc(24px * var(--tv-scale));max-width:90vw}
 .tv-display .good-answer-shout strong{font-size:calc(42px * var(--tv-scale))}
 .tv-display .good-answer-shout span{font-size:calc(24px * var(--tv-scale))}
+
