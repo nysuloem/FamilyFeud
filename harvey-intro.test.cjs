@@ -3,24 +3,24 @@ function harness(fail=false){
  const calls=[],video={setAttribute(){}};
  const content={innerHTML:'',querySelector(s){assert.equal(s,'.harvey-opening-video');return {append(v){assert.equal(v,video);calls.push('mounted')}}}};
  const state={phase:'intro',families:[{name:'First'},{name:'Second'}]};
- const x=vm.createContext({state,document:{querySelector:()=>content,createElement:()=>video},preloadFamilyAnnouncements:async()=>[],refreshContestantBadges(){},playFamilyAnnouncement:async i=>calls.push('family '+i),stopIntroBackgroundMusic:async ms=>{assert.equal(ms,0);calls.push('bed stop')},playOpeningWithFamilyBed:async v=>{assert.equal(v,video);calls.push('video','bed start');if(fail)throw Error('media unavailable');calls.push('ended')},setTimeout:resolve=>resolve()});
+ const x=vm.createContext({state,document:{querySelector:()=>content,createElement:()=>video},preloadFamilyAnnouncements:async()=>[],refreshContestantBadges(){},playFamilyAnnouncement:async i=>calls.push('family '+i),stopIntroBackgroundMusic:async ms=>{assert.equal(ms,0);calls.push('bed stop')},playAudioElement:async v=>{assert.equal(v,video);calls.push('video');if(fail)throw Error('media unavailable');calls.push('ended')},setTimeout:resolve=>resolve()});
  vm.runInContext(fs.readFileSync('public/harvey.js','utf8'),x);
  x.harveyFamilyIntroduction=f=>f.name;
  return {x,calls,video,content};
 }
-test('Harvey video plays first, then both family announcements over the new bed',async()=>{
+test('Harvey video plays first, then both family announcements without a music bed',async()=>{
  const {x,calls,video,content}=harness();await x.runHarveyIntroduction();
  assert.equal(video.preload,'auto');assert.equal(video.playsInline,true);
  assert.match(video.src,/harvey-host-intro-quartertrim.mp4/);
- assert.deepEqual(calls,['mounted','video','bed start','ended','family 0','family 1','bed stop']);
+ assert.deepEqual(calls,['bed stop','mounted','video','ended','family 0','family 1','bed stop']);
  assert.equal(content.innerHTML,'Second');
 });
 test('Harvey media failure still introduces the families',async()=>{
  const {x,calls,content}=harness(true);await x.runHarveyIntroduction();
- assert.deepEqual(calls,['mounted','video','bed start','family 0','family 1','bed stop']);
+ assert.deepEqual(calls,['bed stop','mounted','video','family 0','family 1','bed stop']);
  assert.equal(content.innerHTML,'Second');
 });
-test('Modern family bed starts in last second, does not restart at end',async()=>{
+test('Canada family bed starts in last second, does not restart at end',async()=>{
  const source=fs.readFileSync('public/app.js','utf8');
  const snippet=source.slice(source.indexOf('async function playOpeningWithFamilyBed'),source.indexOf('function stopIntroBackgroundMusic'));
  let listener,starts=[];

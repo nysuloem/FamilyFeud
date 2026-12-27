@@ -15,9 +15,10 @@ async function runHarveyIntroduction(){
   const announcementsPromise=preloadFamilyAnnouncements(['name']);
   const video=prepareHarveyHostVideo();
   try{
+    await stopIntroBackgroundMusic(0);
     if(content)content.innerHTML='<section class="harvey-opening-video"></section>';
     content?.querySelector('.harvey-opening-video')?.append(video);
-    try{await playOpeningWithFamilyBed(video);}
+    try{await playAudioElement(video);}
     catch{if(content)content.innerHTML=harveyHostCard();}
     if(state.phase!=='intro')return;
     const announcements=await announcementsPromise;
