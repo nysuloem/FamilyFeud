@@ -205,6 +205,7 @@ async function runIntro() {
     // The sequence is deliberate: opening clip, family introductions over the
     // supplied music bed, then the host clip.
     const announcementsPromise=preloadFamilyAnnouncements();
+    const startPromise=preloadDawsonStart();
     const hostVideo=prepareDawsonHostVideo();
     await playDawsonOpeningIntoMusic();
     const announcements=await announcementsPromise;
@@ -225,6 +226,10 @@ async function runIntro() {
       }
       if(state.phase!=='intro')return;
       const kissed = state.players.find(p => p.id === state.kissPlayerId) || randomPlayer();
+      const start=await startPromise;
+      if(state.phase!=='intro')return;
+      await playDawsonStart(start);
+      if(state.phase!=='intro')return;
       await playDawsonHostVideo(introContent,hostVideo);
       if(state.phase!=='intro')return;
       if (introContent) introContent.innerHTML = state.kissStatus === 'ready' ? `<img class="kiss-souvenir" src="/api/room/${state.code}/kiss" alt="AI-edited Richard Dawson greeting ${escapeHtml(kissed.name)}"><p class="kiss">Richard greeted ${escapeHtml(kissed.name)}! 💋</p><p class="kiss-disclosure">AI-edited fictional souvenir</p>` : `<div class="host-card"><img class="host-isolated" src="/assets/richard-dawson-isolated.png" alt="Richard Dawson"><div><h1 class="intro-title">RICHARD<br>DAWSON</h1><p class="kiss">Richard greeted ${escapeHtml(kissed.name)}! 💋</p></div></div>`;

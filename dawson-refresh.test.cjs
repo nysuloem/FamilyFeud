@@ -36,9 +36,10 @@ test('Dawson host clip follows both family announcements and precedes souvenir',
  const app=source('public/app.js');
  const start=app.indexOf('const hostVideo=prepareDawsonHostVideo()');
  const family=app.indexOf("await playFamilyAnnouncement(index, 'members'",start);
- const video=app.indexOf('await playDawsonHostVideo(introContent,hostVideo)',family);
+ const cue=app.indexOf('await playDawsonStart(start)',family);
+ const video=app.indexOf('await playDawsonHostVideo(introContent,hostVideo)',cue);
  const souvenir=app.indexOf('state.kissStatus',video);
- assert(start>=0&&family>start&&video>family&&souvenir>video);
+ assert(start>=0&&family>start&&cue>family&&video>cue&&souvenir>video);
 });
 
 test('Dawson reveal uses the uploaded wooden frame with a fitted window',()=>{
@@ -65,4 +66,16 @@ test('Dawson uses supplied transparent reading cutout only while asking Fast Mon
  assert.doesNotMatch(x.fastHostAndContestant({name:'Ada'},true),/dawson-fast-reading-cutout.webp/);
  assert.match(source('public/dawson.css'),/\.fast-timed-host\{[^}]*object-fit:contain[^}]*background:transparent/);
  assert.ok(fs.statSync('public/assets/dawson-fast-reading-cutout.webp').size>0);
+});
+
+test('Dawson start cue preloads the announcement and speaks it before video, with fallback',async()=>{
+  const {x}=harness();x.state.code='TEST';
+  const calls=[],blob={audio:true};
+  x.fetch=async url=>{assert.match(url,/announcement\?family=0&part=start/);return {ok:true,status:200,blob:async()=>blob}};
+  x.playAudioBlob=async b=>{assert.equal(b,blob);calls.push('API audio')};
+  x.speakAsync=async text=>calls.push(text);
+  await x.playDawsonStart(await x.preloadDawsonStart());
+  await x.playDawsonStart(null);
+  assert.deepEqual(calls,['API audio',"Let's start!"]);
+  assert.match(source('server.js'),/part==='start' && \['dawson','combs'\].includes\(room.era\)/);
 });

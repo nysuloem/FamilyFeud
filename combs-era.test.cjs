@@ -88,11 +88,12 @@ test('Combs announcer uses supplied script and first names in the API and fallba
   assert.deepEqual(fallbackCalls,expected);
 });
 
-test('Combs family name is only on the sliding door, Dawson rail is unchanged',()=>{
+test('Combs and Dawson family names are only on the sliding door',()=>{
   const {x,families}=introHarness();
   assert.match(x.combsFamilyIntroduction(families[0]),/<div class="intro-family-rail" aria-hidden="true"><\/div>/);
   assert.match(x.combsFamilyIntroduction(families[0]),/<h1[^>]*>Brown<\/h1>/);
-  assert.match(x.dawsonFamilyIntroduction(families[0]),/<div class="intro-family-rail">Brown FAMILY<\/div>/);
+  assert.match(x.dawsonFamilyIntroduction(families[0]),/<div class="intro-family-rail" aria-hidden="true"><\/div>/);
+  assert.match(x.dawsonFamilyIntroduction(families[0]),/<h1[^>]*>Brown<\/h1>/);
 });
 test('Combs faceoff bars fill the entire stepped panel, preserving the trim',()=>{
   const css=source('public/combs.css');

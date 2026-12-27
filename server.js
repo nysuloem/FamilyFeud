@@ -44,7 +44,7 @@ app.get('/api/room/:code/announcement', async (req, res) => {
   if (!room?.families?.length || !process.env.OPENAI_API_KEY) return res.status(204).end();
   try {
     const family = Number(req.query.family), part = req.query.part;
-    if (part !== 'host' && !(part === 'start' && ['combs','canada'].includes(room.era) && family === 0) && (![0, 1].includes(family) || !['name', 'members'].includes(part))) return res.status(400).end();
+    if (part !== 'host' && !(part === 'start' && ['dawson','combs','canada'].includes(room.era) && family === 0) && (![0, 1].includes(family) || !['name', 'members'].includes(part))) return res.status(400).end();
     room.announcementAudio ||= new Map();
     const key = `${family}-${part}`;
     if (!room.announcementAudio.has(key)) room.announcementAudio.set(key, createAnnouncement(room, family, part));
@@ -1006,7 +1006,7 @@ function disposeRoom(room) {
 }
 
 async function createAnnouncement(room, index, part) {
-  if(part==='start' && room.era==='combs')return createHostSpeech("Let's start!",room.era);
+  if(part==='start' && ['dawson','combs'].includes(room.era))return createHostSpeech("Let's start!",room.era);
   if(part==='start' && room.era==='canada')return createHostSpeech('And now the star of our show',room.era);
   const family = room.families[index];
   const combsFamily=room.era==='combs'&&part!=='host';
