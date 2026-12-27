@@ -80,7 +80,8 @@
 /* The faceoff camera is separate from the answer-board camera. */
 .dawson-faceoff{position:relative;width:min(100%,calc(62svh * 1155 / 864),1000px);aspect-ratio:1155/864;margin:auto;overflow:hidden;background:#699cba url('/assets/dawson-faceoff-new.webp') center/100% 100% no-repeat;border:6px solid #44301d;box-shadow:0 10px 30px #0006}
 .faceoff-contestant{position:absolute;top:25%;width:23%;text-align:center;background:#322319;border:3px ridge #e5d6a3;box-shadow:0 5px 12px #0006;color:#fff4cf}
-.faceoff-side-0{left:2%}.faceoff-side-1{right:2%}
+/* The buzzers are at 37.66% and 54.55% of the photo; each card's inner edge is 12.66% away. */
+.faceoff-side-0{left:2%}.faceoff-side-1{left:67.21%}
 .faceoff-contestant img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center top}
 .faceoff-contestant strong,.faceoff-contestant span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;font:700 clamp(12px,2vw,23px) 'Oswald',sans-serif}
 .faceoff-contestant span{font:700 clamp(9px,1.2vw,14px) sans-serif;background:#dfc485;color:#332719}
