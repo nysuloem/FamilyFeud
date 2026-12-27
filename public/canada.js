@@ -13,7 +13,7 @@ async function runCanadaIntroduction(){
   const opening=document.createElement('video');
   opening.src='/assets/canada-opening-v2.mp4';opening.preload='auto';opening.playsInline=true;
   const video=document.createElement('video');
-  video.src='/assets/canada-opening-host-v3.mp4';video.preload='auto';video.playsInline=true;
+  video.src='/assets/canada-opening-host-v4.mp4';video.preload='auto';video.playsInline=true;
   const announcementsPromise=preloadFamilyAnnouncements(['name','members']);
   try{
     if(content)content.innerHTML='<section class="canada-intro-video canada-opening-video"></section>';

@@ -11,7 +11,7 @@ function harness(fail=false){
 test('Harvey video plays first, then both family announcements over the new bed',async()=>{
  const {x,calls,video,content}=harness();await x.runHarveyIntroduction();
  assert.equal(video.preload,'auto');assert.equal(video.playsInline,true);
- assert.match(video.src,/harvey-host-intro-trim.mp4/);
+ assert.match(video.src,/harvey-host-intro-quartertrim.mp4/);
  assert.deepEqual(calls,['mounted','video','bed start','ended','family 0','family 1','bed stop']);
  assert.equal(content.innerHTML,'Second');
 });
