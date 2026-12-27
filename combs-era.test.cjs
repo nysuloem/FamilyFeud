@@ -103,3 +103,13 @@ test('Combs faceoff bars fill the entire stepped panel, preserving the trim',()=
   assert.match(css,/@keyframes combs-sweep-right[^\n]*to\{left:50%/);
   assert.match(css,/combs-stage-empty.webp/);
 });
+
+test('Combs uses the supplied red frame throughout the family introduction',()=>{
+  const css=source('public/combs.css');
+  assert.match(css,/\.family-introduction\.combs-family-introduction::before\{[^}]*combs-classic-frame\.webp/);
+  assert.match(css,/\.family-introduction\.combs-family-introduction \.family-reveal-window\{[^}]*z-index:2/);
+  assert.match(css,/\.tv-display\.combs-era \.family-introduction\.combs-family-introduction\{[^}]*100cqh/);
+  assert.ok(fs.statSync('public/assets/combs-classic-frame.webp').size>0);
+  const {x,families}=introHarness();
+  for(const f of families)assert.match(x.combsFamilyIntroduction(f),/class="family-introduction combs-family-introduction"/);
+});
