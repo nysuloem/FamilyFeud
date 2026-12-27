@@ -96,3 +96,19 @@ test('Dawson faceoff crops the excess right side and keeps photo and registered 
   assert.match(source('public/dawson.css'),/\.dawson-faceoff-scene\{[^}]*width:108.450704225%/);
   assert.equal(1065/2,(435+630)/2);
 });
+
+test('Dawson faceoff podium stays text-free before and after a buzz',()=>{
+ const {x}=harness();x.state.players=[{id:'a',name:'Ada'},{id:'b',name:'Ben'}];x.contestantPortrait=p=>p.name;
+ for(const buzzedBy of [null,'a','b']){
+  x.state.faceoff.buzzedBy=buzzedBy;
+  assert.doesNotMatch(x.dawsonFaceoff(),/faceoff-podium-label|FAMILY FEUD/);
+  assert.match(x.dawsonFaceoff(),/faceoff-podium-lights/);
+ }
+});
+test('Dawson names follow opposite panel perspectives, layered behind score wings',()=>{
+ const css=source('public/dawson.css');
+ assert.match(css,/\.dawson-family-sign\.sign-0\{[^}]*rotateY\(17deg\) skewY\(-2.5deg\)/);
+ assert.match(css,/\.dawson-family-sign\.sign-1\{[^}]*rotateY\(-17deg\) skewY\(2.5deg\)/);
+ assert.match(css,/\.dawson-family-sign\{[^}]*z-index:1/);
+ assert.match(css,/\.score-wing\{[^}]*z-index:3/);
+});

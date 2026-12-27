@@ -22,7 +22,6 @@ body.tv-display{height:100dvh;min-height:0;overflow:hidden;background:#08090d}
 .tv-display .board-rail{font-size:22px}
 .tv-display .stage-podium{font-size:28px}
 .tv-display .faceoff-contestant span{font-size:20px}
-.tv-display .faceoff-podium-label{font-size:24px}
 .tv-display .sound-unlock{top:18px;right:28px;font-size:20px;padding:8px 16px}
 
 /* Lobby and introduction content stay inside the same broadcast safe area. */

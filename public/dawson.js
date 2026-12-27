@@ -89,7 +89,7 @@ function dawsonFaceoff() {
     const family = state.families.find(f => f.playerIds.includes(id));
     return `<article class="faceoff-contestant faceoff-side-${side} ${state.turnPlayerId === id ? 'active' : ''}">${contestantPortrait(p, 'dawson')}<span>${escapeHtml(family.name)} FAMILY</span></article>`;
   }).join('');
-  return `<section class="dawson-faceoff" aria-label="Richard Dawson faceoff podium"><div class="dawson-faceoff-scene">${faceoffPodiumLights()}${contestants}${state.faceoff.buzzedBy ? '' : '<div class="faceoff-podium-label">FAMILY FEUD</div>'}</div></section>`;
+  return `<section class="dawson-faceoff" aria-label="Richard Dawson faceoff podium"><div class="dawson-faceoff-scene">${faceoffPodiumLights()}${contestants}</div></section>`;
 }
 
 function faceoffPodiumLights() {
