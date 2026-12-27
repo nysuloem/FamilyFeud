@@ -9,7 +9,7 @@ body.tv-display{height:100dvh;min-height:0;overflow:hidden;background:#08090d}
 .tv-display .stage>:is(.dawson-stage,.dawson-faceoff,.dawson-fast-shell,.harvey-stage,.harvey-faceoff,.harvey-fast-shell){width:min(100cqw,calc(100cqh * var(--scene-ratio)));height:auto;min-height:0;max-width:none;max-height:none;aspect-ratio:var(--scene-ratio);margin:0}
 .tv-display .dawson-stage{--scene-ratio:1659 / 921}
 .tv-display .stage>.dawson-stage{width:auto;height:100%;max-width:100%;max-height:100%}
-.tv-display .dawson-faceoff{--scene-ratio:1155 / 864}
+.tv-display .dawson-faceoff{--scene-ratio:1065 / 864}
 .tv-display .dawson-fast-shell{--scene-ratio:4 / 3}
 .tv-display .harvey-stage{--scene-ratio:1840 / 855}
 .tv-display .harvey-faceoff{--scene-ratio:1740 / 904}

@@ -20,11 +20,15 @@ function dawsonTeam(index) {
   return `<section class="stage-family family-${index}" aria-label="${escapeHtml(family.name)} family"><div class="stage-contestants">${family.playerIds.map(id => {
     const p = state.players.find(x => x.id === id);
     return `<div class="stage-player ${state.turnPlayerId === id ? 'active' : ''}">${contestantPortrait(p, 'dawson')}</div>`;
-  }).join('')}</div><div class="stage-podium">${escapeHtml(family.name)}<small>FAMILY</small></div></section>`;
+  }).join('')}</div></section>`;
+}
+
+function dawsonFamilySign(index){
+  return `<div class="dawson-family-sign sign-${index}"><span>${escapeHtml(state.families[index].name)}</span></div>`;
 }
 
 function dawsonStage(round) {
-  return `<section class="dawson-stage" aria-label="Richard Dawson era Family Feud stage"><img class="dawson-stage-backdrop" src="/assets/dawson-stage-wide.webp" alt=""><div class="dawson-oval"><div class="bank-display" aria-label="Round bank">${dotNumber(state.bank)}</div>${dawsonBoard(round)}<div class="score-wing wing-left" aria-label="${escapeHtml(state.families[0].name)} score">${dotNumber(state.scores[0])}</div><div class="score-wing wing-right" aria-label="${escapeHtml(state.families[1].name)} score">${dotNumber(state.scores[1])}</div></div>${dawsonTeam(0)}${dawsonTeam(1)}</section>`;
+  return `<section class="dawson-stage" aria-label="Richard Dawson era Family Feud stage"><img class="dawson-stage-backdrop" src="/assets/dawson-stage-wide.webp" alt="">${dawsonFamilySign(0)}${dawsonFamilySign(1)}<div class="dawson-oval"><div class="bank-display" aria-label="Round bank">${dotNumber(state.bank)}</div>${dawsonBoard(round)}<div class="score-wing wing-left" aria-label="${escapeHtml(state.families[0].name)} score">${dotNumber(state.scores[0])}</div><div class="score-wing wing-right" aria-label="${escapeHtml(state.families[1].name)} score">${dotNumber(state.scores[1])}</div></div>${dawsonTeam(0)}${dawsonTeam(1)}</section>`;
 }
 
 function dawsonHostIntroduction() {
@@ -85,7 +89,7 @@ function dawsonFaceoff() {
     const family = state.families.find(f => f.playerIds.includes(id));
     return `<article class="faceoff-contestant faceoff-side-${side} ${state.turnPlayerId === id ? 'active' : ''}">${contestantPortrait(p, 'dawson')}<span>${escapeHtml(family.name)} FAMILY</span></article>`;
   }).join('');
-  return `<section class="dawson-faceoff" aria-label="Richard Dawson faceoff podium">${faceoffPodiumLights()}${contestants}${state.faceoff.buzzedBy ? '' : '<div class="faceoff-podium-label">FAMILY FEUD</div>'}</section>`;
+  return `<section class="dawson-faceoff" aria-label="Richard Dawson faceoff podium"><div class="dawson-faceoff-scene">${faceoffPodiumLights()}${contestants}${state.faceoff.buzzedBy ? '' : '<div class="faceoff-podium-label">FAMILY FEUD</div>'}</div></section>`;
 }
 
 function faceoffPodiumLights() {

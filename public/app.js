@@ -410,7 +410,7 @@ function playClosingAudio(src) {
 
 // Refit after every reveal, font load and resize; retain the full answer text.
 function fitBoardLabels() {
-  for (const label of document.querySelectorAll?.('.dawson-label, .harvey-slot.revealed > span, .combs-answer-label, .canada-answer-label, .canada-fast-row span') || []) {
+  for (const label of document.querySelectorAll?.('.dawson-label, .dawson-family-sign span, .harvey-slot.revealed > span, .combs-answer-label, .canada-answer-label, .canada-fast-row span') || []) {
     label.style.fontSize = '';
     const style = getComputedStyle(label);
     const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);

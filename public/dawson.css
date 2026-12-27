@@ -13,7 +13,7 @@
 .intro-family-rail{position:absolute;bottom:0;left:0;right:0;height:17%;background:linear-gradient(#e5dcad,#b7ac79);border-top:5px ridge #e8d6a1;color:#3e2718;font:700 2.5cqw 'Oswald',sans-serif;padding-top:1%;letter-spacing:.12em}
 @media(max-width:650px){.family-introduction{border-width:4px;aspect-ratio:5/3}.family-reveal-window{border-width:4px}.intro-family-member{border-width:2px}.intro-family-member strong{padding:2px 0}.intro-overlay{padding:10px}.intro-family-rail{border-top-width:3px}}
 .game-shell{background:var(--dawson-background);padding:12px 12px 22px;gap:8px}
-.dawson-stage{position:relative;width:min(1400px,100%);aspect-ratio:1659/921;margin:auto;background:#1b130c;overflow:hidden;border:8px solid #3b2417;box-shadow:0 12px 36px #0008}
+.dawson-stage{container-type:inline-size;position:relative;width:min(1400px,100%);aspect-ratio:1659/921;margin:auto;background:#1b130c;overflow:hidden;border:8px solid #3b2417;box-shadow:0 12px 36px #0008}
 .dawson-stage-backdrop{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .stage-round{position:absolute;z-index:5;top:1%;left:2%;color:#fff2b6;font:bold 14px monospace;letter-spacing:2px;text-shadow:1px 2px #000}
 .dawson-oval{position:absolute;top:15%;left:28%;width:44%;height:51%;border:9px solid #332217;border-radius:50%;background:radial-gradient(circle,#d7e3cf 1.3px,transparent 2px) 0 0/14px 14px,#7394aa;box-shadow:inset 0 0 0 3px #b8b28b,0 0 0 3px #8c6027;display:flex;align-items:center;justify-content:center}
@@ -32,7 +32,7 @@
 .score-wing{position:absolute;top:46%;width:27%;height:21%;padding:5px;background:#7191a4;border:6px solid #322315;outline:2px solid #c6b378;z-index:3}
 .score-wing .dot-number{border:3px dotted #ffefbf}
 .wing-left{left:-22%}.wing-right{right:-22%}
-.stage-family{position:absolute;bottom:15%;width:28%;z-index:4}.family-0{left:14%}.family-1{right:14%}
+.stage-family{position:absolute;bottom:22.5%;width:28%;z-index:4}.family-0{left:14%}.family-1{right:14%}
 .stage-contestants{display:flex;align-items:end;justify-content:center;gap:4px;padding:0 5px}
 .stage-player{width:19%;min-width:0;text-align:center;background:#463322;border:2px solid #cab177;box-shadow:0 2px 4px #0006}
 .stage-player img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.stage-player span{display:block;color:#fff4c5;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,1.2vw,16px);padding:2px}
@@ -78,7 +78,10 @@
 .test-faceoff{display:flex;top:90px;justify-content:center;align-items:center;overflow:auto}
 
 /* The faceoff camera is separate from the answer-board camera. */
-.dawson-faceoff{position:relative;width:min(100%,calc(62svh * 1155 / 864),1000px);aspect-ratio:1155/864;margin:auto;overflow:hidden;background:#699cba url('/assets/dawson-faceoff-new.webp') center/100% 100% no-repeat;border:6px solid #44301d;box-shadow:0 10px 30px #0006}
+.dawson-faceoff{position:relative;width:min(100%,calc(62svh * 1065 / 864),1000px);aspect-ratio:1065/864;margin:auto;overflow:hidden;background:#699cba;border:6px solid #44301d;box-shadow:0 10px 30px #0006}
+/* The buzzer midpoint is x=532.5 in the 1155px photograph. Crop only the
+   extra 90px on the right; the entire registered photo and overlays share this inner layer. */
+.dawson-faceoff-scene{position:absolute;left:0;top:0;width:108.450704225%;height:100%;aspect-ratio:1155/864;background:url('/assets/dawson-faceoff-new.webp') left top/100% 100% no-repeat}
 .faceoff-contestant{position:absolute;top:25%;width:23%;text-align:center;background:#322319;border:3px ridge #e5d6a3;box-shadow:0 5px 12px #0006;color:#fff4cf}
 /* The buzzers are at 37.66% and 54.55% of the photo; each card's inner edge is 12.66% away. */
 .faceoff-side-0{left:2%}.faceoff-side-1{left:67.21%}
@@ -99,7 +102,7 @@
 .dawson-logo-door h1 span{display:block}
 .intro-overlay:has(.dawson-opening-title){background:var(--dawson-background)}
 .dawson-era,.dawson-era .game-shell,.dawson-era .intro-overlay,.dawson-era .faceoff-phone{background:var(--dawson-background)}
-@media(max-width:650px){.dawson-faceoff{width:min(100%,calc(53svh * 1155 / 864));border-width:3px}.faceoff-layout .status-banner{font-size:14px;padding:8px}.faceoff-layout .controls{margin-top:6px}.faceoff-contestant{border-width:2px}.remote-buzzers .buzz{min-height:68px;padding:8px 20px}.host-card img.host-isolated{max-height:48svh}}
+@media(max-width:650px){.dawson-faceoff{width:min(100%,calc(53svh * 1065 / 864));border-width:3px}.faceoff-layout .status-banner{font-size:14px;padding:8px}.faceoff-layout .controls{margin-top:6px}.faceoff-contestant{border-width:2px}.remote-buzzers .buzz{min-height:68px;padding:8px 20px}.host-card img.host-isolated{max-height:48svh}}
 .family-name-door h1{white-space:nowrap;overflow-wrap:normal;max-width:none;width:max-content;letter-spacing:.01em}
 .good-answer-button{margin:12px auto 0;display:block}.good-answer-shout{position:fixed;z-index:80;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;background:#fff0a5;color:#663215;border:4px solid #b77b29;border-radius:12px;padding:10px 24px;box-shadow:0 6px 20px #0007;pointer-events:none}.good-answer-shout strong{display:block;font:700 clamp(24px,5vw,42px) 'Oswald',sans-serif}.good-answer-shout span{display:block;font-size:15px}
 
@@ -132,3 +135,10 @@
 }
 .dawson-opening-video{width:min(100%,1760px);aspect-ratio:16/9;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .dawson-opening-video video{display:block;width:100%;height:100%;object-fit:contain}
+
+/* The names are printed on the yellow set panels rather than on added podiums. */
+.dawson-family-sign{position:absolute;top:34.5%;width:13.5%;height:10%;display:grid;place-items:center;z-index:1;pointer-events:none}
+.dawson-family-sign.sign-0{left:5.5%}
+.dawson-family-sign.sign-1{right:5.5%}
+.dawson-family-sign span{display:block;width:100%;white-space:nowrap;overflow:hidden;text-align:center;font:400 2.55cqw/1.1 'Rye',Georgia,serif;text-transform:uppercase;color:#63280e;text-shadow:1px 1px #ffed94;letter-spacing:.01em}
+@media(max-width:650px){body:not(.tv-display) .dawson-family-sign{top:67%;width:40%;height:7%}body:not(.tv-display) .dawson-family-sign.sign-0{left:4%}body:not(.tv-display) .dawson-family-sign.sign-1{right:4%}body:not(.tv-display) .dawson-family-sign span{font-size:3.5cqw}}

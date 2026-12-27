@@ -30,7 +30,7 @@ test('Dawson podium is aligned to supplied photo and only winning side lights',(
  assert.match(css,/dawson-faceoff-new.webp/);
  assert.match(css,/aspect-ratio:1155\/864/);
  assert.match(css,/\.family-introduction:not\(\.combs-family-introduction\)/);
- assert.match(source('public/tv-display.css'),/--scene-ratio:1155 \/ 864/);
+ assert.match(source('public/tv-display.css'),/--scene-ratio:1065 \/ 864/);
 });
 test('Dawson host clip follows both family announcements and precedes souvenir',()=>{
  const app=source('public/app.js');
@@ -78,4 +78,21 @@ test('Dawson start cue preloads the announcement and speaks it before video, wit
   await x.playDawsonStart(null);
   assert.deepEqual(calls,['API audio',"Let's start!"]);
   assert.match(source('server.js'),/part==='start' && \['dawson','combs'\].includes\(room.era\)/);
+});
+
+test('Dawson stage has a family name on each yellow wall panel and no duplicate name under photos',()=>{
+  const {x}=harness();x.state.players=[{id:'a',name:'Ada'},{id:'b',name:'Ben'}];
+  x.state.scores=[0,0];x.state.bank=0;x.contestantPortrait=p=>p.name;
+  const html=x.dawsonStage({answers:[]});
+  assert.match(html,/dawson-family-sign sign-0"><span>First<\/span>/);
+  assert.match(html,/dawson-family-sign sign-1"><span>Second<\/span>/);
+  assert.doesNotMatch(html,/stage-podium/);
+  assert.match(source('public/dawson.css'),/\.dawson-family-sign span\{[^}]*'Rye'/);
+});
+test('Dawson faceoff crops the excess right side and keeps photo and registered overlays together',()=>{
+  const {x}=harness();x.state.players=[{id:'a',name:'Ada'},{id:'b',name:'Ben'}];x.contestantPortrait=p=>p.name;
+  assert.match(x.dawsonFaceoff(),/dawson-faceoff-scene"><svg class="faceoff-podium-lights"/);
+  assert.match(source('public/dawson.css'),/\.dawson-faceoff\{[^}]*aspect-ratio:1065\/864/);
+  assert.match(source('public/dawson.css'),/\.dawson-faceoff-scene\{[^}]*width:108.450704225%/);
+  assert.equal(1065/2,(435+630)/2);
 });
