@@ -10,6 +10,8 @@ const surveyBank = new SurveyBank();
 const { canadaSeeds } = require('./src/canada-surveys');
 const canadaBank = new SurveyBank({filename:'survey-bank-canada.json',target:8,seedGames:canadaSeeds,generate:opts=>generateGamePackage({...opts,canadian:true})});
 const { ERAS, chooseEra } = require('./src/eras');
+// Unique one-time request. Its consumption is persisted with the successfully reserved Canadian survey.
+const nextEraOverride = 'canada-next-game-2026-12-28';
 function refillSurveys(){
   if(!process.env.OPENAI_API_KEY)return;
   try {for(const bank of [surveyBank,canadaBank])void bank.refill().catch(error=>console.error('Survey bank:',error.message));}
@@ -462,8 +464,13 @@ io.on('connection', socket => {
     if (!room || socket.id !== room.adminId || room.phase !== 'lobby') return reply?.({ ok: false, error: 'Only the first player can start.' });
     if (room.players.length < 2) return reply?.({ ok: false, error: 'At least two players are needed.' });
     room.phase = 'generating';
-    const selectedEra = chooseEra();
-    try { room.game = (selectedEra==='canada'?canadaBank:surveyBank).take(); }
+    let selectedEra;
+    try {
+      const forceCanada = !canadaBank.hasUsedOverride(nextEraOverride);
+      selectedEra = forceCanada ? 'canada' : chooseEra();
+      const bank = selectedEra==='canada'?canadaBank:surveyBank;
+      room.game = bank.take(forceCanada?{eraOverrideId:nextEraOverride}:undefined);
+    }
     catch(error){room.phase='lobby';refillSurveys();emit(room);return reply?.({ok:false,error:error.message});}
     // Pick the era only after a valid start and successful survey reservation.
     room.era = selectedEra;

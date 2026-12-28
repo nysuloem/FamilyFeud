@@ -9,12 +9,13 @@ function section(s, a, b) {
   assert(start >= 0 && end > start, 'expected source section');
   return s.slice(start, end);
 }
-function harness() {
-  let eraDraws = 0, fail = false;
+function harness({overridePending=false}={}) {
+  let eraDraws = 0, fail = false, consumed=!overridePending;
   const rooms = new Map(), listeners = {};
   const context = {
     rooms, socket: {id:'first', data:{}, join(){}, on(event,handler){listeners[event]=handler}},
-    newCode:()=> 'ABCD', chooseEra:()=>{eraDraws++; return 'harvey'},
+    newCode:()=> 'ABCD', chooseEra:()=>{eraDraws++; return 'harvey'}, nextEraOverride:'test-override',
+    canadaBank:{hasUsedOverride:()=>consumed,take(options){if(fail)throw Error('not ready');if(options?.eraOverrideId==='test-override')consumed=true;return {fastMoney:[],canadian:true}}},
     fallbackEndCredits:era=>[{role:era}], surveyBank:{take(){if(fail)throw Error('not ready');return {fastMoney:[]}}},
     refillSurveys(){}, emit(){}, prepareKissImage:async()=>{}, prepareEndCredits:async()=>{},
     process:{env:{}}, player:(room,id)=>room.players.find(p=>p.id===id), setMessage(room,message){room.message=message},
@@ -23,9 +24,9 @@ function harness() {
   };
   vm.createContext(context);
   vm.runInContext(section(server,'function makeRoom(','function waitingForSecondFastPlayer(')+section(server,'function publicRoom(','function emit(room)')+section(server,"  socket.on('createRoom'","  socket.on('watchRoom'")+section(server,"  socket.on('startGame'","  socket.on('introComplete'"),context);
-  function create() {listeners.createRoom({mode:'host'},()=>{});return rooms.get('ABCD')}
+  function create() {rooms.delete('ABCD');listeners.createRoom({mode:'host'},()=>{});return rooms.get('ABCD')}
   async function start(room,id) {context.socket.id=id;let reply;await listeners.startGame({code:room.code},r=>reply=r);return reply}
-  return {create,start,context,draws:()=>eraDraws,fail:()=>{fail=true}};
+  return {create,start,context,draws:()=>eraDraws,fail:()=>{fail=true}, recover:()=>{fail=false}, consumed:()=>consumed};
 }
 test('a regular game has no selected host or host-specific credits before start',()=>{
   const h=harness(), room=h.create(), visible=h.context.publicRoom(room);
@@ -56,3 +57,14 @@ test('root automatically requests a host room, with remote and test paths retain
   assert.match(app,/has\('test'\)\) showTestMenu\(\)/);assert.match(app,/has\('remote'\)\) createRoom\('remote', true\)/);
 });
 
+
+test('the next successful normal start is Canada once; failed starts do not consume the override',async()=>{
+  const h=harness({overridePending:true});
+  let room=h.create();room.adminId='first';room.players=[{id:'first'},{id:'second'}];
+  assert.equal(h.consumed(),false);assert.equal((await h.start(room,'second')).ok,false);
+  h.fail();assert.equal((await h.start(room,'first')).ok,false);assert.equal(h.consumed(),false);assert.equal(room.era,null);
+  h.recover();assert.equal((await h.start(room,'first')).ok,true);assert.equal(room.era,'canada');assert.equal(room.game.canadian,true);
+  assert.equal(h.consumed(),true);assert.equal(h.draws(),0);
+  room=h.create();room.adminId='first';room.players=[{id:'first'},{id:'second'}];
+  assert.equal((await h.start(room,'first')).ok,true);assert.equal(room.era,'harvey');assert.equal(h.draws(),1);
+});

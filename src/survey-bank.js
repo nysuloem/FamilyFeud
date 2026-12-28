@@ -46,11 +46,12 @@ class SurveyBank {
     fs.renameSync(temporary,this.file);this.data=data;
   }
   count(){this.load();return this.data.available.length;}
-  take(){
+  hasUsedOverride(id){this.load();return this.data.used.some(record=>record.eraOverrideId===id);}
+  take({eraOverrideId}={}){
     this.load();
     if(!this.data.available.length)throw new Error('All prepared surveys have been used. New surveys are being prepared in the background; please try again shortly.');
     const data=structuredClone(this.data),index=crypto.randomInt(data.available.length),[game]=data.available.splice(index,1);
-    data.used.push({id:game.id,usedAt:new Date().toISOString(),questions:questions(game)});
+    data.used.push({id:game.id,usedAt:new Date().toISOString(),questions:questions(game),...(eraOverrideId?{eraOverrideId}:{})});
     this.save(data);return structuredClone(game);
   }
   refill(){
