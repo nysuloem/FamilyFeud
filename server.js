@@ -7,8 +7,8 @@ const QRCode = require('qrcode');
 const { BUILTIN_GAME, generateGamePackage, judgeAnswer, matchAnswer, normalize, newCode } = require('./src/game');
 const { SurveyBank } = require('./src/survey-bank');
 const surveyBank = new SurveyBank();
-const { canadaSeeds } = require('./src/canada-surveys');
-const canadaBank = new SurveyBank({filename:'survey-bank-canada.json',target:8,seedGames:canadaSeeds,generate:opts=>generateGamePackage({...opts,canadian:true})});
+const { canadaSeeds, featuredCanadaIds, formatCanadianQuestion } = require('./src/canada-surveys');
+const canadaBank = new SurveyBank({filename:'survey-bank-canada.json',target:8,seedGames:canadaSeeds,preferredIds:featuredCanadaIds,formatQuestion:formatCanadianQuestion,generate:opts=>generateGamePackage({...opts,canadian:true})});
 const { ERAS, chooseEra } = require('./src/eras');
 // Unique one-time request. Its consumption is persisted with the successfully reserved Canadian survey.
 const nextEraOverride = 'canada-next-game-2026-12-28';
@@ -656,7 +656,7 @@ function beginRound(room, index) {
 function readFaceoffQuestion(room) {
   room.phase = 'faceoff'; room.faceoff.canBuzz = false;
   room.message = 'Listen and buzz as soon as you know your answer.';
-  runHostedCue(room, `${room.era === 'canada' ? 'We surveyed 100 Canadians' : 'We asked 100 people'}: ${boardFor(room).question}`, null, () => {
+  runHostedCue(room, `${room.era === 'canada' ? 'We asked 100 Canadians' : 'We asked 100 people'}: ${boardFor(room).question}`, null, () => {
     room.faceoff.canBuzz = true; room.inputLocked = false; emit(room);
   }, () => {
     room.faceoff.canBuzz = true; emit(room);

@@ -95,3 +95,28 @@ test('upgrading an existing volume adds only the twelve new packs and keeps all 
   assert.equal(restarted.count(),19,'New packs import only once');
   assert.deepEqual(restarted.data.used,used);
 });
+
+test('Canada boards use natural prompts and new packs take priority without replaying used surveys',t=>{
+  const {canadaSeeds,featuredCanadaIds,formatCanadianQuestion,hasCanadianLabel}=require('../src/canada-surveys');
+  const dir=directory(t);
+  const legacy=structuredClone(canadaSeeds[0]);
+  const rink=legacy.fastMoney[1];
+  rink.question='Name something you bring to an outdoor Canadian hockey rink.';
+  const filename='survey-bank-canada.json';
+  new SurveyBank({directory:dir,filename,seedGames:[legacy,...canadaSeeds.slice(1,3)]}).load();
+  const config={directory:dir,filename,seedGames:canadaSeeds,preferredIds:featuredCanadaIds,formatQuestion:formatCanadianQuestion};
+  const bank=new SurveyBank(config);
+  assert.equal(bank.count(),canadaSeeds.length);
+  assert.equal(featuredCanadaIds.length,3);
+  const newQuestions=canadaSeeds.filter(g=>featuredCanadaIds.includes(g.id)).flatMap(questions);
+  newQuestions.forEach((prompt,i)=>assert.ok(newQuestions.slice(0,i).every(old=>!similar(prompt,old)),prompt));
+  const savedRink=bank.data.available.find(g=>g.id===legacy.id).fastMoney[1];
+  assert.equal(savedRink.question,'Name something you bring to an outdoor hockey rink.');
+  assert.deepEqual(savedRink.answers,rink.answers);
+  assert.equal(formatCanadianQuestion('Name something you pack for a Canadian national park hike.'),'Name something you pack for a hike in a national park.');
+  const received=featuredCanadaIds.map(()=>new SurveyBank(config).take());
+  assert.deepEqual(received.map(g=>g.id),featuredCanadaIds);
+  assert.ok(received.every(validatePackage));
+  assert.ok(received.flatMap(questions).every(prompt=>!hasCanadianLabel(prompt)));
+  assert.ok(!featuredCanadaIds.includes(new SurveyBank(config).take().id));
+});

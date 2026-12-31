@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { hasCanadianLabel } = require('./canada-surveys');
 const { compactBoardLabels, hasCompactBoardLabels } = require('./board-labels');
 
 const BUILTIN_GAME = {
@@ -239,7 +240,7 @@ async function generateGamePackage({ avoidQuestions = [], canadian = false } = {
         method: 'POST', signal: AbortSignal.timeout(120000), headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: process.env.OPENAI_MODEL || 'gpt-5-mini',
-          instructions: GENERATOR_INSTRUCTIONS + (canadian ? "\nCANADIAN EDITION: Every question (all rounds, sudden death and Fast Money) must be distinctly Canadian, about Canadian everyday life, regional culture, foods, sports, seasons, geography, traditions or expressions. Avoid factual trivia and stereotypes; use open-ended survey-style questions and synthetic plausible counts." : ""),
+          instructions: GENERATOR_INSTRUCTIONS + (canadian ? "\nCANADIAN EDITION: Use familiar situations, foods, sports, seasons, places and traditions that resonate with players in Canada. Let the subject carry the theme. Never use the words Canadian or Canadians in the question text or prepend a survey intro. Mention a specific place or Canada only when the question needs it. Avoid trivia and stereotypes; use open-ended prompts and synthetic plausible counts." : ""),
           input: `Create one new complete game package. Variety seed: ${crypto.randomUUID()}. This is validation attempt ${attempt} of 3. Use the exact requested answer counts, strictly descending integer scores, and make every survey total exactly 100. Choose fresh situations and topics. Do not reuse or paraphrase ANY of these previous/reserved questions:\n${avoidQuestions.join('\n')}`,
           text: { format: { type: 'json_schema', name: 'family_feud_game', strict: true, schema } }
         })
@@ -249,6 +250,9 @@ async function generateGamePackage({ avoidQuestions = [], canadian = false } = {
       const output = payload.output_text || payload.output?.flatMap(x => x.content || []).find(x => x.type === 'output_text')?.text;
       const game = JSON.parse(output);
       if (!validatePackage(game)) throw new Error('Generated package failed answer-count, ranking, or 100-point validation');
+      if (canadian && [...game.rounds, game.suddenDeath, ...game.fastMoney].some(board=>hasCanadianLabel(board.question))) {
+        throw new Error('Canada-edition questions must let the topic carry the theme');
+      }
       compactBoardLabels(game);
       if (!hasCompactBoardLabels(game)) throw new Error('Generated board labels must be 1-18 characters');
       return game;

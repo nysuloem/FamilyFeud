@@ -16,9 +16,9 @@ function similar(a,b){
 // One server process owns this volume. Persist reservations before returning a game;
 // a crash may consume an unused pack, but cannot return an already reserved one.
 class SurveyBank {
-  constructor({directory, generate=generateGamePackage, target=20, seedGames=seeds, filename='survey-bank.json'}={}){
+  constructor({directory, generate=generateGamePackage, target=20, seedGames=seeds, filename='survey-bank.json', preferredIds=[], formatQuestion=null}={}){
     this.directory=directory || process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || (process.env.RAILWAY_ENVIRONMENT_ID?'/data':path.join(__dirname,'../.data'));
-    this.file=path.join(this.directory,filename);this.generate=generate;this.target=target;this.seedGames=seedGames;this.refilling=null;this.data=null;
+    this.file=path.join(this.directory,filename);this.generate=generate;this.target=target;this.seedGames=seedGames;this.preferredIds=new Set(preferredIds);this.formatQuestion=formatQuestion;this.refilling=null;this.data=null;
   }
   load(){
     if(this.data)return;
@@ -36,7 +36,12 @@ class SurveyBank {
       }
     }
     // Upgrade labels in existing volume packs without resetting reservations or history.
-    data.available.forEach(compactBoardLabels);
+    for(const game of data.available){
+      compactBoardLabels(game);
+      if(this.formatQuestion){
+        for(const board of [...game.rounds,game.suddenDeath,...game.fastMoney])board.question=this.formatQuestion(board.question);
+      }
+    }
     this.save(data);
   }
   save(data){
@@ -50,7 +55,10 @@ class SurveyBank {
   take({eraOverrideId}={}){
     this.load();
     if(!this.data.available.length)throw new Error('All prepared surveys have been used. New surveys are being prepared in the background; please try again shortly.');
-    const data=structuredClone(this.data),index=crypto.randomInt(data.available.length),[game]=data.available.splice(index,1);
+    const data=structuredClone(this.data);
+    const preferred=data.available.findIndex(game=>this.preferredIds.has(game.id));
+    const index=preferred===-1?crypto.randomInt(data.available.length):preferred;
+    const [game]=data.available.splice(index,1);
     data.used.push({id:game.id,usedAt:new Date().toISOString(),questions:questions(game),...(eraOverrideId?{eraOverrideId}:{})});
     this.save(data);return structuredClone(game);
   }
