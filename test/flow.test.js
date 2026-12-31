@@ -334,6 +334,29 @@ test('the deadline can interrupt a duplicate retry without accepting it',async t
   assert.deepEqual(room.fastScores[1],[0,0,0,0,0]);assert.equal(room.fastPrize,0);
 });
 
+test('300 banked points after Round 3 goes straight to Fast Money for either family', async t => {
+  for (const [family, roundPoints, expectedRound] of [[0, 99, 3], [1, 100, -1], [0, 112, -1]]) {
+    const { room, clients, finish } = await fixture(t);
+    room.era = 'canada';
+    room.round = 2;
+    room.scores = family === 0 ? [200, 40] : [40, 200];
+    room.bank = roundPoints;
+    room.revealed = room.game.rounds[2].answers.map((_, index) => index);
+    awardRound(room, family);
+    await finish();
+    assert.equal(room.phase, 'round_end');
+    clients[0].emit('nextRound', { code: room.code });
+    await until(() => room.round === expectedRound);
+    if (expectedRound === -1) {
+      assert.equal(room.winnerFamily, family);
+      assert.equal(room.fastSelectorId, room.families[family].playerIds[0]);
+    } else {
+      assert.equal(room.winnerFamily, null);
+      assert.equal(room.phase, 'faceoff');
+    }
+  }
+});
+
 test('automatic progression routes round four through Sudden Death when needed and into Fast Money',async t=>{
   for(const [round,scores,nextRound] of [[3,[150,100],4],[3,[350,100],-1],[4,[350,100],-1]]){
     const {room,finish}=await fixture(t);

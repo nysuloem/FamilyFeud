@@ -785,9 +785,13 @@ function scheduleTransition(room, phase, next){
 function advanceAfterRound(room){
   if(room.phase!=='round_end'||room.testPart)return;
   clearTransition(room);
-  if(room.round<3)beginRound(room,room.round+1);
-  else if(room.round===3&&Math.max(...room.scores)<300)beginRound(room,4);
-  else beginFastMoney(room);
+  if(room.round===4)return beginFastMoney(room); // Sudden Death decides the winner.
+  const winner=room.scores.findIndex(score=>score>=300);
+  if(winner!==-1){
+    room.winnerFamily=winner;
+    return beginFastMoney(room);
+  }
+  beginRound(room,room.round+1);
 }
 function advanceFastReveal(room){
   if(room.phase!=='fast_reveal_done')return;
